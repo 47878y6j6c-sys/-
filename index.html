@@ -8,36 +8,32 @@
   <meta name="apple-mobile-web-app-title" content="일상 가계부">
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #f4f6fa;
       --surface: #ffffff;
       --ink: #0f172a;
       --muted: #64748b;
       --line: #e2e8f0;
       --accent: #0f766e;
       --accent-soft: #ccfbf1;
-      --coral: #e11d48;
-      --amber: #d97706;
+      --coral: #dc2626;
       --indigo: #4f46e5;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-      background: radial-gradient(circle at top right, #e6f4f1 0%, var(--bg) 42%);
+      background: linear-gradient(180deg, #eef4f8 0%, var(--bg) 320px);
       color: var(--ink);
       padding: 16px 14px calc(36px + env(safe-area-inset-bottom));
     }
-    .shell { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.4px; }
-    .pill {
-      font-size: 12px; font-weight: 700; color: var(--accent);
-      background: var(--accent-soft); padding: 5px 11px; border-radius: 999px;
-    }
+    .shell { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; }
+    .brand { font-size: 20px; font-weight: 850; letter-spacing: -0.4px; }
+    .pill { font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 5px 11px; border-radius: 999px; }
 
     .dash-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 720px) {
-      .dash-grid { grid-template-columns: 300px 1fr; }
+    @media (min-width: 760px) {
+      .dash-grid { grid-template-columns: 330px 1fr; }
     }
 
     .panel {
@@ -47,84 +43,146 @@
       padding: 16px;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
     }
-    .panel-title {
-      font-size: 13px; font-weight: 800; color: var(--ink);
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 12px;
-    }
-    .panel-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .panel-title { font-size: 13px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 
-    /* 원형(도넛) 그래프 */
+    .toggle-btn {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      color: var(--ink);
+      font-family: inherit;
+    }
+    .toggle-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 850; color: var(--indigo); }
+    .chev { font-size: 11px; color: var(--muted); transition: transform 0.18s ease; }
+    .chev.closed { transform: rotate(-90deg); }
+
+    /* 원형 그래프 + 2x2 + 차액 */
     .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
     .donut {
-      width: 164px; height: 164px; border-radius: 50%;
+      width: 152px; height: 152px; border-radius: 50%;
       display: grid; place-items: center; position: relative;
       background: conic-gradient(var(--accent) 0deg 180deg, var(--line) 180deg 360deg);
     }
-    .donut::after {
-      content: ""; width: 116px; height: 116px; border-radius: 50%;
-      background: var(--surface); position: absolute;
-    }
+    .donut::after { content: ""; width: 108px; height: 108px; border-radius: 50%; background: var(--surface); position: absolute; }
     .donut-center { position: relative; z-index: 1; text-align: center; }
-    .donut-pct { font-size: 24px; font-weight: 900; letter-spacing: -0.6px; }
-    .donut-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .legend-row { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .legend-box { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; }
-    .legend-box span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
-    .legend-box strong { font-size: 14px; font-weight: 800; }
+    .donut-pct { font-size: 22px; font-weight: 900; }
+    .donut-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    .grid-2x2 { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .metric-box { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; }
+    .metric-box span { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
+    .metric-box strong { font-size: 14px; font-weight: 850; }
+
+    .diff-box {
+      width: 100%;
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 850;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+    }
+    .diff-box.negative {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: var(--coral);
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.12);
+    }
+    .diff-box.positive {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #15803d;
+    }
 
     /* 막대그래프 */
-    .bars { display: flex; flex-direction: column; gap: 12px; }
+    .bars { display: flex; flex-direction: column; gap: 11px; }
     .bar-item { display: flex; flex-direction: column; gap: 5px; }
     .bar-head { display: flex; justify-content: space-between; font-size: 12px; gap: 8px; }
-    .bar-name { font-weight: 700; }
-    .bar-nums { color: var(--muted); font-weight: 600; text-align: right; }
-    .track {
-      position: relative; height: 12px; border-radius: 999px;
-      background: #eef2f6; overflow: hidden;
-    }
-    .bar-alloc {
-      position: absolute; inset: 0 auto 0 0; height: 100%;
-      background: rgba(79, 70, 229, 0.22); border-radius: 999px;
-    }
-    .bar-spent {
-      position: relative; height: 100%; border-radius: 999px;
-      background: var(--accent); transition: width 0.3s ease;
-    }
+    .bar-name { font-weight: 750; }
+    .bar-nums { color: var(--muted); font-weight: 700; text-align: right; }
+    .track { position: relative; height: 12px; border-radius: 999px; background: #eef2f6; overflow: hidden; }
+    .bar-alloc { position: absolute; inset: 0 auto 0 0; height: 100%; background: rgba(79, 70, 229, 0.22); border-radius: 999px; }
+    .bar-spent { position: relative; height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.3s ease; }
     .bar-spent.over { background: var(--coral); }
 
-    /* 통장 잔액 칩 */
-    .acct-total { font-size: 13px; font-weight: 800; color: var(--indigo); }
-    .acct-grid {
+    /* 자산요약별 열 구분 & 개별 토글 */
+    .summary-cols {
+      margin-top: 12px;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+      align-items: start;
     }
-    @media (min-width: 720px) {
-      .acct-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .summary-col {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
-    .acct-chip {
-      background: #f8fafc; border: 1px solid var(--line); border-radius: 12px;
-      padding: 10px 12px; display: flex; flex-direction: column; gap: 3px;
+    .summary-toggle {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      padding: 0 0 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 850;
+      color: var(--ink);
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      font-family: inherit;
     }
-    .acct-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .acct-bal { font-size: 14px; font-weight: 800; color: var(--ink); }
+    .summary-toggle.closed { border-bottom: 0; padding-bottom: 0; }
+    .summary-right { display: flex; align-items: center; gap: 6px; color: var(--indigo); }
+    .acct-rows { display: flex; flex-direction: column; gap: 6px; }
+    .acct-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; gap: 6px; }
+    .acct-name { color: #334155; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .acct-bal { font-weight: 800; white-space: nowrap; }
+    .acct-bal.neg { color: var(--coral); }
 
-    /* 탭 & 입력 폼 */
+    /* 왼쪽 세로 탭 + 입력 카드 */
+    .entry-layout { display: flex; flex-direction: column; gap: 10px; }
+    @media (min-width: 760px) {
+      .entry-layout {
+        display: grid;
+        grid-template-columns: 148px 1fr;
+        align-items: start;
+        gap: 12px;
+      }
+    }
     .tabs {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
-      background: #e9eef5; padding: 4px; border-radius: 14px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      background: #e8eef5;
+      padding: 5px;
+      border-radius: 14px;
+    }
+    @media (min-width: 760px) {
+      .tabs { grid-template-columns: 1fr; position: sticky; top: 14px; }
     }
     .tab {
-      border: 0; border-radius: 10px; padding: 10px 4px;
-      font-size: 12px; font-weight: 800; color: #475569;
-      background: transparent; cursor: pointer; transition: 0.15s;
+      border: 0; border-radius: 10px; padding: 11px 10px;
+      font-size: 13px; font-weight: 800; color: #475569;
+      background: transparent; cursor: pointer; text-align: center;
     }
-    .tab.active {
-      background: var(--ink); color: #fff;
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
-    }
-    .form-card { max-width: 680px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    @media (min-width: 760px) { .tab { text-align: left; } }
+    .tab.active { background: #0f172a; color: #fff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18); }
+
+    .form-card { display: flex; flex-direction: column; gap: 12px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-1 { display: grid; grid-template-columns: 1fr; gap: 10px; }
     label { font-size: 12px; font-weight: 700; color: var(--muted); display: flex; flex-direction: column; gap: 5px; min-width: 0; }
@@ -133,20 +191,17 @@
       border: 1px solid #cbd5e1; background: #f8fafc; color: var(--ink);
       width: 100%; min-width: 0; outline: none;
     }
-    input:focus, select:focus {
-      border-color: var(--accent); background: #fff;
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
-    }
+    input:focus, select:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14); }
     .check-label { flex-direction: row; align-items: center; gap: 8px; color: var(--ink); cursor: pointer; }
     .check-label input { width: auto; }
     .hidden { display: none !important; }
     .submit {
       margin-top: 4px; border: 0; border-radius: 14px; padding: 14px;
       background: linear-gradient(135deg, #0f766e, #115e59);
-      color: #fff; font-size: 16px; font-weight: 800; cursor: pointer;
+      color: #fff; font-size: 16px; font-weight: 850; cursor: pointer;
       box-shadow: 0 8px 18px rgba(15, 118, 110, 0.25);
     }
-    .empty { font-size: 12px; color: var(--muted); padding: 8px 0; }
+    .empty { font-size: 12px; color: var(--muted); padding: 6px 0; }
   </style>
 </head>
 <body>
@@ -159,104 +214,102 @@
     <div class="dash-grid">
       <section class="panel donut-wrap">
         <div class="panel-title" style="width:100%; margin-bottom:0;">
-          <span>수입 대비 지출</span>
-          <span class="panel-sub" id="ratioSub">0%</span>
+          <span>지출 비율</span>
         </div>
         <div class="donut" id="donutChart">
           <div class="donut-center">
             <div class="donut-pct" id="donutPct">0%</div>
-            <div class="donut-lbl">소진률</div>
+            <div class="donut-lbl">대비 수입</div>
           </div>
         </div>
-        <div class="legend-row">
-          <div class="legend-box">
-            <span>이번 달 수입</span>
-            <strong id="sumIn" style="color:var(--accent);">₩0</strong>
-          </div>
-          <div class="legend-box">
-            <span>이번 달 지출</span>
-            <strong id="sumOut" style="color:var(--coral);">₩0</strong>
-          </div>
+
+        <div class="grid-2x2">
+          <div class="metric-box"><span>수입</span><strong id="mIncome" style="color:var(--accent);">₩0</strong></div>
+          <div class="metric-box"><span>고정비</span><strong id="mFixed">₩0</strong></div>
+          <div class="metric-box"><span>저축/투자</span><strong id="mSave">₩0</strong></div>
+          <div class="metric-box"><span>지출</span><strong id="mExpense">₩0</strong></div>
+        </div>
+
+        <div class="diff-box" id="diffBox">
+          <span>차액</span>
+          <strong id="mDiff">₩0</strong>
         </div>
       </section>
 
       <div style="display:flex; flex-direction:column; gap:12px;">
         <section class="panel">
-          <div class="panel-title">
-            <span>생활비 · 외출비 / 통장분리 대비</span>
-            <span class="panel-sub">실사용 / 분리예산</span>
-          </div>
+          <div class="panel-title"><span>생활비 · 외출비</span></div>
           <div class="bars" id="livingBars"></div>
         </section>
 
         <section class="panel">
-          <div class="panel-title">
-            <span>예비비 분류별 / 통장분리 대비</span>
-            <span class="panel-sub">실사용 / 분리예산</span>
-          </div>
-          <div class="bars" id="reserveBars">
-            <div class="empty">예비비 내역이 없습니다.</div>
-          </div>
+          <div class="panel-title"><span>예비비</span></div>
+          <div class="bars" id="reserveBars"><div class="empty">내역이 없습니다.</div></div>
         </section>
       </div>
     </div>
 
     <section class="panel">
-      <div class="panel-title">
-        <span>현재 통장 잔액</span>
-        <span class="acct-total" id="acctTotal">합계 ₩0</span>
-      </div>
-      <div class="acct-grid" id="acctGrid">
+      <button type="button" class="toggle-btn" id="acctMasterToggle" aria-expanded="true">
+        <span style="font-size:13px; font-weight:800;">현재 통장 잔액</span>
+        <span class="toggle-meta">
+          <span id="acctTotal">합계 ₩0</span>
+          <span class="chev" id="acctMasterChev">▼</span>
+        </span>
+      </button>
+      <div class="summary-cols" id="summaryCols">
         <div class="empty">잔액을 불러오는 중...</div>
       </div>
     </section>
 
-    <div class="tabs" id="tabs">
-      <button type="button" class="tab active" data-tab="수입">수입</button>
-      <button type="button" class="tab" data-tab="지출">지출</button>
-      <button type="button" class="tab" data-tab="계좌이체">계좌이체</button>
-      <button type="button" class="tab" data-tab="통장분리">통장분리</button>
-      <button type="button" class="tab" data-tab="고정비">고정비</button>
+    <div class="entry-layout">
+      <div class="tabs" id="tabs">
+        <button type="button" class="tab active" data-tab="수입">수입</button>
+        <button type="button" class="tab" data-tab="지출">지출</button>
+        <button type="button" class="tab" data-tab="계좌이체">계좌이체</button>
+        <button type="button" class="tab" data-tab="통장분리">통장분리</button>
+        <button type="button" class="tab" data-tab="고정비">고정비</button>
+      </div>
+
+      <form class="panel form-card" id="f">
+        <div class="row-2">
+          <label>날짜 <input type="date" name="date" required></label>
+          <label>사용자
+            <select name="owner">
+              <option value="공동" selected>공동</option>
+              <option value="미소">미소</option>
+              <option value="기상">기상</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="row-2">
+          <label>사용내역 <input type="text" name="desc" required placeholder="예: 세계로마트, 급여"></label>
+          <label>금액 <input type="number" name="amount" inputmode="numeric" required placeholder="0"></label>
+        </div>
+
+        <div id="catBox" class="row-1">
+          <label id="majorWrap" class="hidden">대분류 <select id="majorSel"></select></label>
+          <label id="minorWrap">분류 <select id="minorSel"></select></label>
+        </div>
+
+        <div id="accBox" class="row-1">
+          <label id="outWrap" class="hidden">출금계좌 <select id="outAccSel"><option value="">선택 안 함</option></select></label>
+          <label id="inWrap">입금계좌 <select id="inAccSel"><option value="">선택 안 함</option></select></label>
+        </div>
+
+        <div id="fixedBox" class="hidden">
+          <label class="check-label"><input type="checkbox" name="fixed" checked> 고정비로 표시</label>
+        </div>
+
+        <div id="pnlBox" class="hidden">
+          <label>실현손익 (해외매도) <input type="number" name="realizedPnl" placeholder="원화 기준"></label>
+        </div>
+
+        <label>비고 <input type="text" name="note" placeholder="선택 입력"></label>
+        <button class="submit" type="submit">노션에 저장</button>
+      </form>
     </div>
-
-    <form class="panel form-card" id="f">
-      <div class="row-2">
-        <label>날짜 <input type="date" name="date" required></label>
-        <label>사용자
-          <select name="owner">
-            <option value="공동" selected>공동</option>
-            <option value="미소">미소</option>
-            <option value="기상">기상</option>
-          </select>
-        </label>
-      </div>
-
-      <div class="row-2">
-        <label>사용내역 <input type="text" name="desc" required placeholder="예: 세계로마트, 급여"></label>
-        <label>금액 <input type="number" name="amount" inputmode="numeric" required placeholder="0"></label>
-      </div>
-
-      <div id="catBox" class="row-1">
-        <label id="majorWrap" class="hidden">대분류 <select id="majorSel"></select></label>
-        <label id="minorWrap">분류 <select id="minorSel"></select></label>
-      </div>
-
-      <div id="accBox" class="row-1">
-        <label id="outWrap" class="hidden">출금계좌 <select id="outAccSel"><option value="">선택 안 함</option></select></label>
-        <label id="inWrap">입금계좌 <select id="inAccSel"><option value="">선택 안 함</option></select></label>
-      </div>
-
-      <div id="fixedBox" class="hidden">
-        <label class="check-label"><input type="checkbox" name="fixed" checked> 고정비로 표시</label>
-      </div>
-
-      <div id="pnlBox" class="hidden">
-        <label>실현손익 (해외매도) <input type="number" name="realizedPnl" placeholder="원화 기준"></label>
-      </div>
-
-      <label>비고 <input type="text" name="note" placeholder="선택 입력"></label>
-      <button class="submit" type="submit">노션에 저장</button>
-    </form>
   </div>
 
   <script>
@@ -266,6 +319,8 @@
     let categories = [];
     let accounts = [];
     let currentTab = "수입";
+    let acctSectionOpen = true;
+    const openSummaryGroups = new Set(["목돈", "청약", "예비비", "생활비", "현금"]);
 
     const form = document.getElementById("f");
     const catBox = document.getElementById("catBox");
@@ -369,21 +424,87 @@
       }).join("");
     }
 
+    function renderSummaryCols(accts) {
+      const box = document.getElementById("summaryCols");
+      const total = (accts || []).reduce((s, a) => s + Number(a.balance || 0), 0);
+      document.getElementById("acctTotal").textContent = `합계 ${fmt(total)}`;
+
+      box.classList.toggle("hidden", !acctSectionOpen);
+      document.getElementById("acctMasterToggle").setAttribute("aria-expanded", String(acctSectionOpen));
+      document.getElementById("acctMasterChev").classList.toggle("closed", !acctSectionOpen);
+
+      if (!accts || !accts.length) {
+        box.innerHTML = `<div class="empty">등록된 계좌가 없습니다.</div>`;
+        return;
+      }
+
+      const order = ["목돈", "청약", "예비비", "생활비", "현금", "기타"];
+      const grouped = {};
+      for (const a of accts) {
+        const key = a.summaryGroup || "기타";
+        grouped[key] = grouped[key] || [];
+        grouped[key].push(a);
+      }
+
+      const keys = [
+        ...order.filter(k => grouped[k]),
+        ...Object.keys(grouped).filter(k => !order.includes(k)).sort((a, b) => a.localeCompare(b, "ko"))
+      ];
+
+      box.innerHTML = keys.map(groupName => {
+        const list = grouped[groupName];
+        const subSum = list.reduce((s, a) => s + Number(a.balance || 0), 0);
+        const isOpen = openSummaryGroups.has(groupName);
+        return `
+          <div class="summary-col">
+            <button type="button" class="summary-toggle ${isOpen ? "" : "closed"}" data-group="${groupName}">
+              <span>${groupName}</span>
+              <span class="summary-right">
+                <span>${fmt(subSum)}</span>
+                <span class="chev ${isOpen ? "" : "closed"}">▼</span>
+              </span>
+            </button>
+            <div class="acct-rows ${isOpen ? "" : "hidden"}">
+              ${list.map(a => `
+                <div class="acct-row">
+                  <span class="acct-name">${a.name}</span>
+                  <span class="acct-bal ${a.balance < 0 ? "neg" : ""}">${fmt(a.balance)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll(".summary-toggle").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const g = btn.dataset.group;
+          if (openSummaryGroups.has(g)) openSummaryGroups.delete(g);
+          else openSummaryGroups.add(g);
+          renderSummaryCols(accounts);
+        });
+      });
+    }
+
     function renderDashboard(dash, accts) {
       if (dash) {
         document.getElementById("ymPill").textContent = `${dash.ym} 현황`;
-        document.getElementById("sumIn").textContent = fmt(dash.monthIncome);
-        document.getElementById("sumOut").textContent = fmt(dash.monthExpense);
+        document.getElementById("mIncome").textContent = fmt(dash.monthIncome);
+        document.getElementById("mFixed").textContent = fmt(dash.monthFixed);
+        document.getElementById("mSave").textContent = fmt(dash.monthSaveInvest);
+        document.getElementById("mExpense").textContent = fmt(dash.monthExpense);
 
-        const pct = dash.monthIncome > 0
-          ? Math.min(999, Math.round((dash.monthExpense / dash.monthIncome) * 100))
-          : 0;
+        const diff = Number(dash.diff || 0);
+        const diffBox = document.getElementById("diffBox");
+        diffBox.className = "diff-box " + (diff < 0 ? "negative" : diff > 0 ? "positive" : "");
+        document.getElementById("mDiff").textContent = (diff < 0 ? "-₩" : "₩") + Math.abs(diff).toLocaleString("ko-KR");
+
+        const pct = dash.monthIncome > 0 ? Math.min(999, Math.round((dash.totalOut / dash.monthIncome) * 100)) : 0;
         const deg = Math.min(360, (pct / 100) * 360);
         const color = pct > 100 ? "var(--coral)" : "var(--accent)";
         document.getElementById("donutChart").style.background =
           `conic-gradient(${color} 0deg ${deg}deg, #e2e8f0 ${deg}deg 360deg)`;
         document.getElementById("donutPct").textContent = `${pct}%`;
-        document.getElementById("ratioSub").textContent = `지출/수입`;
 
         document.getElementById("livingBars").innerHTML = renderBarList([
           { label: "생활비", ...dash.living },
@@ -394,20 +515,7 @@
         document.getElementById("reserveBars").innerHTML = renderBarList(dash.reserveItems || []);
       }
 
-      const grid = document.getElementById("acctGrid");
-      const total = (accts || []).reduce((acc, a) => acc + Number(a.balance || 0), 0);
-      document.getElementById("acctTotal").textContent = `합계 ${fmt(total)}`;
-
-      if (!accts || !accts.length) {
-        grid.innerHTML = `<div class="empty">등록된 계좌가 없습니다.</div>`;
-        return;
-      }
-      grid.innerHTML = accts.map(a => `
-        <div class="acct-chip">
-          <div class="acct-name">${a.name}${a.owner ? ` · ${a.owner}` : ""}</div>
-          <div class="acct-bal">${fmt(a.balance)}</div>
-        </div>
-      `).join("");
+      renderSummaryCols(accts);
     }
 
     function renderAccountOptions() {
@@ -429,11 +537,16 @@
         applyTabUI();
         renderDashboard(data.dashboard, accounts);
       } catch (err) {
-        document.getElementById("acctGrid").innerHTML = `<div class="empty">로드 실패: ${err.message}</div>`;
+        document.getElementById("summaryCols").innerHTML = `<div class="empty">로드 실패: ${err.message}</div>`;
       }
     }
 
     function bindEvents() {
+      document.getElementById("acctMasterToggle").addEventListener("click", () => {
+        acctSectionOpen = !acctSectionOpen;
+        renderSummaryCols(accounts);
+      });
+
       document.querySelectorAll(".tab").forEach(btn => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
