@@ -32,8 +32,8 @@
 
       --c-transfer: #5b7c93;
       --c-split: #8a7396;
-      --c-over: #b86b4b;        /* 예산 초과용 차분한 번트 시에나 */
-      --c-diff-neg: #b91c1c;    /* 차액 마이너스 전용 크림슨 레드 */
+      --c-over: #b86b4b;
+      --c-diff-neg: #b91c1c;
       --c-diff-neg-bg: #fdf2f2;
     }
 
@@ -56,8 +56,8 @@
       height: 34px; cursor: pointer; outline: none;
     }
 
-    /* 컴팩트 3단 대시보드 (모바일 1열 -> 태블릿/PC 3열) */
-    .dash-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+    /* 3단 대시보드 하단 라인 일치 */
+    .dash-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: stretch; }
     @media (min-width: 900px) {
       .dash-grid { grid-template-columns: 310px 1fr 310px; }
     }
@@ -71,8 +71,8 @@
     }
     .panel-title { font-size: 13.5px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 
-    /* 원형 그래프 + 2x2 + 차액 */
-    .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    /* 1열: 원형 그래프 + 2x2 + 차액 */
+    .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; height: 100%; }
     .donut {
       width: 152px; height: 152px; border-radius: 50%;
       display: grid; place-items: center; position: relative;
@@ -95,26 +95,20 @@
     .m-exp { background: var(--c-expense-bg); border-color: #ebd3c6; color: var(--c-expense-txt); }
 
     .diff-box {
-      width: 100%; border-radius: 11px; padding: 10px 12px;
+      width: 100%; border-radius: 11px; padding: 10px 12px; margin-top: auto;
       display: flex; justify-content: space-between; align-items: center;
       font-weight: 900; font-size: 13.5px; border: 1.5px solid #d6d3cb; background: #f8f7f4;
     }
     .diff-box.negative { background: var(--c-diff-neg-bg); border-color: var(--c-diff-neg); color: var(--c-diff-neg); box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.12); }
     .diff-box.positive { background: var(--c-income-bg); border-color: var(--c-income); color: var(--c-income-txt); }
 
-    /* 예산대비 내부 고정 박스 (토글 없음) */
-    .budget-subbox {
-      border-radius: 14px;
-      padding: 12px;
-      border: 1px solid var(--line);
-      margin-bottom: 10px;
-    }
+    /* 2열: 예산대비 내부 고정 박스 (토글 없음) */
+    .budget-subbox { border-radius: 14px; padding: 12px; border: 1px solid var(--line); margin-bottom: 10px; }
     .budget-subbox:last-child { margin-bottom: 0; }
     .sub-living { background: #eff4ec; border-color: #d3e1cb; }
     .sub-reserve { background: #f3eff5; border-color: #dfd5e6; }
     .sub-title { font-size: 12px; font-weight: 850; margin-bottom: 9px; color: var(--ink); }
 
-    /* 막대그래프 */
     .bars { display: flex; flex-direction: column; gap: 10px; }
     .bar-item { display: flex; flex-direction: column; gap: 4px; }
     .bar-head { display: flex; justify-content: space-between; font-size: 11.5px; gap: 6px; }
@@ -125,11 +119,12 @@
     .bar-alloc { position: absolute; inset: 0 auto 0 0; height: 100%; border-radius: 999px; opacity: 0.25; }
     .bar-spent { position: relative; height: 100%; border-radius: 999px; transition: width 0.3s ease; }
 
-    /* 오른쪽 카드 실적 & 연말정산 */
-    .right-stack { display: flex; flex-direction: column; gap: 12px; }
+    /* 3열: 카드 실적 & 연말정산 */
+    .right-stack { display: flex; flex-direction: column; gap: 12px; height: 100%; }
+    .right-stack .panel:last-child { flex: 1; }
     .owner-block { margin-bottom: 10px; }
     .owner-block:last-child { margin-bottom: 0; }
-    .owner-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 850; margin-bottom: 6px; }
+    .owner-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 850; margin-bottom: 6px; gap: 6px; }
     .limit-inputs { display: flex; gap: 6px; margin-bottom: 8px; }
     .limit-inputs input {
       height: 28px; font-size: 11.5px; padding: 3px 8px; border-radius: 8px;
@@ -236,7 +231,6 @@
     </div>
 
     <div class="dash-grid">
-      <!-- 1열: 수입 대비 배분 -->
       <section class="panel donut-wrap">
         <div class="panel-title" style="width:100%; margin-bottom:0;">
           <span>수입 대비 배분</span>
@@ -261,7 +255,6 @@
         </div>
       </section>
 
-      <!-- 2열: 예산대비 (토글 없는 고정 박스) -->
       <section class="panel">
         <div class="panel-title"><span>예산대비</span></div>
         <div class="budget-subbox sub-living">
@@ -274,7 +267,6 @@
         </div>
       </section>
 
-      <!-- 3열: 카드 실적 + 연말정산 -->
       <div class="right-stack">
         <section class="panel">
           <div class="panel-title"><span>카드 실적</span></div>
@@ -288,8 +280,8 @@
             <span id="taxTitle">연말정산 · 카드 사용량</span>
           </div>
           <div class="limit-inputs">
-            <input type="number" id="limitMiso" placeholder="미소 25% 기준(원)">
-            <input type="number" id="limitKisang" placeholder="기상 25% 기준(원)">
+            <input type="number" id="limitMiso" placeholder="미소 수동 기준(선택)">
+            <input type="number" id="limitKisang" placeholder="기상 수동 기준(선택)">
           </div>
           <div id="annualCardBox">
             <div class="empty">불러오는 중...</div>
@@ -298,7 +290,6 @@
       </div>
     </div>
 
-    <!-- 현재 통장 잔액 (토글 유지) -->
     <section class="panel">
       <button type="button" class="toggle-btn" id="acctMasterToggle" aria-expanded="true">
         <span style="font-size:14px; font-weight:800;">현재 통장 잔액</span>
@@ -312,7 +303,6 @@
       </div>
     </section>
 
-    <!-- 입력 폼 -->
     <div class="entry-layout">
       <div class="tabs" id="tabs">
         <button type="button" class="tab active" data-tab="수입">수입</button>
@@ -402,7 +392,6 @@
 
     const fmt = (n) => "₩" + Number(n || 0).toLocaleString("ko-KR");
 
-    // 총급여 25% 기준선 로컬 저장
     limitMisoInput.value = localStorage.getItem("taxLimit_미소") || "";
     limitKisangInput.value = localStorage.getItem("taxLimit_기상") || "";
 
@@ -500,13 +489,15 @@
     function renderAnnualCards(dash) {
       const box = document.getElementById("annualCardBox");
       if (!dash) return;
-      document.getElementById("taxTitle").textContent = `${dash.year}년 명의자별 카드 · 연말정산`;
+      const yr = dash.year || (selectedYm ? selectedYm.slice(0, 4) : new Date().getFullYear());
+      document.getElementById("taxTitle").textContent = `${yr}년 명의자별 카드 · 연말정산`;
 
       const usage = dash.annualCardUsage || {};
+      const serverLimits = dash.taxLimits || {};
       const owners = ["미소", "기상"];
       const limits = {
-        "미소": Number(limitMisoInput.value || 0),
-        "기상": Number(limitKisangInput.value || 0)
+        "미소": Number(serverLimits["미소"]?.threshold25 || limitMisoInput.value || 0),
+        "기상": Number(serverLimits["기상"]?.threshold25 || limitKisangInput.value || 0)
       };
 
       box.innerHTML = owners.map(owner => {
@@ -526,7 +517,7 @@
           <div class="owner-block">
             <div class="owner-head">
               <span>${owner}</span>
-              <span style="color:var(--muted); font-weight:700;">합계 ${fmt(total)}</span>
+              <span style="color:var(--muted); font-weight:700;">합계 ${fmt(total)}${limit > 0 ? ` · 25% ${fmt(limit)}` : ""}</span>
             </div>
             <div class="bars">
               ${rows.map(r => `
