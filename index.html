@@ -8,112 +8,145 @@
   <meta name="apple-mobile-web-app-title" content="일상 가계부">
   <style>
     :root {
-      --bg: #f4f6fa;
+      --bg: #f6f5f2;
       --surface: #ffffff;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --line: #e2e8f0;
-      --accent: #0f766e;
-      --accent-soft: #ccfbf1;
-      --coral: #dc2626;
-      --indigo: #4f46e5;
+      --ink: #2f2f2b;
+      --muted: #6c6a61;
+      --line: #e7e5de;
+
+      /* 차분한 어스·보태니컬 팔레트 */
+      --c-income: #6b9071;      /* 세이지 그린 */
+      --c-income-bg: #edf3ee;
+      --c-income-txt: #3d6b47;
+
+      --c-fixed: #c79a4b;       /* 머스타드 골드 */
+      --c-fixed-bg: #f8f2e4;
+      --c-fixed-txt: #8c6419;
+
+      --c-save: #6d92aa;        /* 더스티 블루 */
+      --c-save-bg: #eaf0f4;
+      --c-save-txt: #335c75;
+
+      --c-expense: #d48c6f;     /* 웜 피치/테라코타 */
+      --c-expense-bg: #f9efe9;
+      --c-expense-txt: #a6522e;
+
+      --c-transfer: #5b7c93;    /* 슬레이트 블루 */
+      --c-split: #8a7396;       /* 뮤트 플럼 */
+
+      --c-diff-neg: #b91c1c;    /* 차액 마이너스 전용 크림슨 레드 */
+      --c-diff-neg-bg: #fdf2f2;
     }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-      background: linear-gradient(180deg, #eef4f8 0%, var(--bg) 320px);
+      background: var(--bg);
       color: var(--ink);
       padding: 16px 14px calc(36px + env(safe-area-inset-bottom));
     }
-    .shell { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; }
+    .shell { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .brand { font-size: 20px; font-weight: 850; letter-spacing: -0.4px; }
-    .pill { font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 5px 11px; border-radius: 999px; }
 
-    .dash-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    /* 년-월 드롭다운 */
+    .ym-select {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--c-income-txt);
+      background: var(--c-income-bg);
+      border: 1px solid #cbd9cd;
+      border-radius: 999px;
+      padding: 6px 14px;
+      width: auto;
+      min-width: 124px;
+      height: 34px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .dash-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
     @media (min-width: 760px) {
-      .dash-grid { grid-template-columns: 330px 1fr; }
+      .dash-grid { grid-template-columns: 350px 1fr; }
     }
 
     .panel {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(47, 47, 43, 0.035);
     }
-    .panel-title { font-size: 13px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-
-    .toggle-btn {
-      width: 100%;
-      background: transparent;
-      border: 0;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      color: var(--ink);
-      font-family: inherit;
-    }
-    .toggle-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 850; color: var(--indigo); }
-    .chev { font-size: 11px; color: var(--muted); transition: transform 0.18s ease; }
-    .chev.closed { transform: rotate(-90deg); }
+    .panel-title { font-size: 14px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 
     /* 원형 그래프 + 2x2 + 차액 */
-    .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
     .donut {
-      width: 152px; height: 152px; border-radius: 50%;
+      width: 164px; height: 164px; border-radius: 50%;
       display: grid; place-items: center; position: relative;
-      background: conic-gradient(var(--accent) 0deg 180deg, var(--line) 180deg 360deg);
+      background: conic-gradient(#e7e5de 0deg 360deg);
     }
-    .donut::after { content: ""; width: 108px; height: 108px; border-radius: 50%; background: var(--surface); position: absolute; }
+    .donut::after { content: ""; width: 114px; height: 114px; border-radius: 50%; background: var(--surface); position: absolute; }
     .donut-center { position: relative; z-index: 1; text-align: center; }
-    .donut-pct { font-size: 22px; font-weight: 900; }
-    .donut-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .donut-pct { font-size: 23px; font-weight: 900; letter-spacing: -0.5px; color: var(--ink); }
+    .donut-pct.neg { color: var(--c-diff-neg); }
+    .donut-pct.pos { color: var(--c-income-txt); }
+    .donut-lbl { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 2px; }
 
     .grid-2x2 { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .metric-box { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; }
-    .metric-box span { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
+    .metric-box { border-radius: 12px; padding: 10px 11px; border: 1px solid transparent; }
+    .metric-box span { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 3px; }
     .metric-box strong { font-size: 14px; font-weight: 850; }
+    .m-in { background: var(--c-income-bg); border-color: #d0e0d3; color: var(--c-income-txt); }
+    .m-fixed { background: var(--c-fixed-bg); border-color: #eadcba; color: var(--c-fixed-txt); }
+    .m-save { background: var(--c-save-bg); border-color: #cddbe5; color: var(--c-save-txt); }
+    .m-exp { background: var(--c-expense-bg); border-color: #ebd3c6; color: var(--c-expense-txt); }
 
     .diff-box {
       width: 100%;
       border-radius: 12px;
-      padding: 11px 13px;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-weight: 850;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
+      font-weight: 900;
+      font-size: 14px;
+      border: 1.5px solid #d6d3cb;
+      background: #f8f7f4;
     }
     .diff-box.negative {
-      background: #fef2f2;
-      border-color: #fca5a5;
-      color: var(--coral);
-      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.12);
+      background: var(--c-diff-neg-bg);
+      border-color: var(--c-diff-neg);
+      color: var(--c-diff-neg);
+      box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.12);
     }
     .diff-box.positive {
-      background: #f0fdf4;
-      border-color: #86efac;
-      color: #15803d;
+      background: var(--c-income-bg);
+      border-color: var(--c-income);
+      color: var(--c-income-txt);
     }
 
     /* 막대그래프 */
-    .bars { display: flex; flex-direction: column; gap: 11px; }
-    .bar-item { display: flex; flex-direction: column; gap: 5px; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 12px; gap: 8px; }
+    .bars { display: flex; flex-direction: column; gap: 13px; }
+    .bar-item { display: flex; flex-direction: column; gap: 6px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 12.5px; gap: 8px; }
     .bar-name { font-weight: 750; }
     .bar-nums { color: var(--muted); font-weight: 700; text-align: right; }
-    .track { position: relative; height: 12px; border-radius: 999px; background: #eef2f6; overflow: hidden; }
-    .bar-alloc { position: absolute; inset: 0 auto 0 0; height: 100%; background: rgba(79, 70, 229, 0.22); border-radius: 999px; }
-    .bar-spent { position: relative; height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.3s ease; }
-    .bar-spent.over { background: var(--coral); }
+    .track { position: relative; height: 11px; border-radius: 999px; background: #efede8; overflow: hidden; }
+    .bar-alloc { position: absolute; inset: 0 auto 0 0; height: 100%; border-radius: 999px; opacity: 0.25; }
+    .bar-spent { position: relative; height: 100%; border-radius: 999px; transition: width 0.3s ease; }
 
-    /* 자산요약별 열 구분 & 개별 토글 */
+    /* 통장잔액 토글 & 자산요약별 차분한 컬러 */
+    .toggle-btn {
+      width: 100%; background: transparent; border: 0; padding: 0; margin: 0;
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; color: var(--ink); font-family: inherit;
+    }
+    .toggle-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 850; color: #3f3f3a; }
+    .chev { font-size: 11px; color: var(--muted); transition: transform 0.18s ease; }
+    .chev.closed { transform: rotate(-90deg); }
+
     .summary-cols {
       margin-top: 12px;
       display: grid;
@@ -121,85 +154,89 @@
       gap: 10px;
       align-items: start;
     }
-    .summary-col {
-      background: #f8fafc;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
+    .summary-col { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .sum-목돈 { background: #eef2f6; border-color: #d3dde8; }
+    .sum-목돈 .summary-right { color: #334e68; }
+    .sum-청약 { background: #eaf3f1; border-color: #c8e0db; }
+    .sum-청약 .summary-right { color: #276058; }
+    .sum-예비비 { background: #f3eff5; border-color: #dfd5e6; }
+    .sum-예비비 .summary-right { color: #5b4668; }
+    .sum-생활비 { background: #eff4ec; border-color: #d3e1cb; }
+    .sum-생활비 .summary-right { color: #465e3b; }
+    .sum-현금 { background: #f2f2f0; border-color: #e0dfdc; }
+    .sum-현금 .summary-right { color: #57534e; }
+    .sum-기타 { background: #f7f6f4; border-color: #e7e5e0; }
+    .sum-기타 .summary-right { color: #57534e; }
+
     .summary-toggle {
-      width: 100%;
-      background: transparent;
-      border: 0;
-      padding: 0 0 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 850;
-      color: var(--ink);
-      border-bottom: 1px solid var(--line);
-      cursor: pointer;
-      font-family: inherit;
+      width: 100%; background: transparent; border: 0; padding: 0 0 6px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12.5px; font-weight: 850; color: var(--ink);
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+      cursor: pointer; font-family: inherit;
     }
     .summary-toggle.closed { border-bottom: 0; padding-bottom: 0; }
-    .summary-right { display: flex; align-items: center; gap: 6px; color: var(--indigo); }
+    .summary-right { display: flex; align-items: center; gap: 6px; font-weight: 850; }
     .acct-rows { display: flex; flex-direction: column; gap: 6px; }
     .acct-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; gap: 6px; }
-    .acct-name { color: #334155; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .acct-name { color: #3f3f3a; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .acct-bal { font-weight: 800; white-space: nowrap; }
-    .acct-bal.neg { color: var(--coral); }
+    .acct-bal.neg { color: var(--c-diff-neg); }
 
     /* 왼쪽 세로 탭 + 입력 카드 */
     .entry-layout { display: flex; flex-direction: column; gap: 10px; }
     @media (min-width: 760px) {
-      .entry-layout {
-        display: grid;
-        grid-template-columns: 148px 1fr;
-        align-items: start;
-        gap: 12px;
-      }
+      .entry-layout { display: grid; grid-template-columns: 152px 1fr; align-items: start; gap: 14px; }
     }
     .tabs {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      background: #e8eef5;
-      padding: 5px;
-      border-radius: 14px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+      background: #efede8; padding: 6px; border-radius: 16px;
     }
     @media (min-width: 760px) {
       .tabs { grid-template-columns: 1fr; position: sticky; top: 14px; }
     }
     .tab {
-      border: 0; border-radius: 10px; padding: 11px 10px;
-      font-size: 13px; font-weight: 800; color: #475569;
+      border: 0; border-radius: 11px; padding: 11px 8px;
+      font-size: 13px; font-weight: 800; color: #57534e;
       background: transparent; cursor: pointer; text-align: center;
+      transition: all 0.15s ease;
     }
-    @media (min-width: 760px) { .tab { text-align: left; } }
-    .tab.active { background: #0f172a; color: #fff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18); }
+    @media (min-width: 760px) { .tab { text-align: left; padding: 11px 12px; } }
+    .tab[data-tab="수입"].active { background: var(--c-income); color: #fff; }
+    .tab[data-tab="지출"].active { background: var(--c-expense); color: #fff; }
+    .tab[data-tab="계좌이체"].active { background: var(--c-transfer); color: #fff; }
+    .tab[data-tab="통장분리"].active { background: var(--c-split); color: #fff; }
+    .tab[data-tab="고정비"].active { background: var(--c-fixed); color: #fff; }
 
+    /* 아이폰 날짜·사용자 겹침 및 높이 차이 해결 */
     .form-card { display: flex; flex-direction: column; gap: 12px; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row-1 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .row-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: end; }
+    .row-1 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
     label { font-size: 12px; font-weight: 700; color: var(--muted); display: flex; flex-direction: column; gap: 5px; min-width: 0; }
     input, select {
-      font-size: 15px; padding: 11px 12px; border-radius: 12px;
-      border: 1px solid #cbd5e1; background: #f8fafc; color: var(--ink);
-      width: 100%; min-width: 0; outline: none;
+      font-size: 15px;
+      height: 44px;
+      line-height: 22px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #dfdcd4;
+      background: #faf9f6;
+      color: var(--ink);
+      width: 100%;
+      min-width: 0;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
     }
-    input:focus, select:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14); }
+    input[type="date"] { display: block; }
+    input:focus, select:focus { border-color: #a8a29e; background: #fff; }
     .check-label { flex-direction: row; align-items: center; gap: 8px; color: var(--ink); cursor: pointer; }
-    .check-label input { width: auto; }
+    .check-label input { width: auto; height: auto; -webkit-appearance: auto; appearance: auto; }
     .hidden { display: none !important; }
     .submit {
-      margin-top: 4px; border: 0; border-radius: 14px; padding: 14px;
-      background: linear-gradient(135deg, #0f766e, #115e59);
-      color: #fff; font-size: 16px; font-weight: 850; cursor: pointer;
-      box-shadow: 0 8px 18px rgba(15, 118, 110, 0.25);
+      margin-top: 4px; border: 0; border-radius: 14px; height: 48px;
+      background: var(--c-income); color: #fff; font-size: 16px; font-weight: 850;
+      cursor: pointer; transition: background 0.15s ease;
     }
     .empty { font-size: 12px; color: var(--muted); padding: 6px 0; }
   </style>
@@ -207,27 +244,29 @@
 <body>
   <div class="shell">
     <div class="topbar">
-      <div class="brand">✦ 일상 가계부</div>
-      <div class="pill" id="ymPill">이번 달</div>
+      <div class="brand">🌿 일상 가계부</div>
+      <select id="ymSelect" class="ym-select" aria-label="조회 년월 선택">
+        <option value="">불러오는 중</option>
+      </select>
     </div>
 
     <div class="dash-grid">
       <section class="panel donut-wrap">
         <div class="panel-title" style="width:100%; margin-bottom:0;">
-          <span>지출 비율</span>
+          <span>수입 대비 배분</span>
         </div>
         <div class="donut" id="donutChart">
           <div class="donut-center">
             <div class="donut-pct" id="donutPct">0%</div>
-            <div class="donut-lbl">대비 수입</div>
+            <div class="donut-lbl" id="donutLbl">남은 비율</div>
           </div>
         </div>
 
         <div class="grid-2x2">
-          <div class="metric-box"><span>수입</span><strong id="mIncome" style="color:var(--accent);">₩0</strong></div>
-          <div class="metric-box"><span>고정비</span><strong id="mFixed">₩0</strong></div>
-          <div class="metric-box"><span>저축/투자</span><strong id="mSave">₩0</strong></div>
-          <div class="metric-box"><span>지출</span><strong id="mExpense">₩0</strong></div>
+          <div class="metric-box m-in"><span>수입</span><strong id="mIncome">₩0</strong></div>
+          <div class="metric-box m-fixed"><span>고정비 <em id="pFixed" style="font-style:normal;">0%</em></span><strong id="mFixed">₩0</strong></div>
+          <div class="metric-box m-save"><span>저축/투자 <em id="pSave" style="font-style:normal;">0%</em></span><strong id="mSave">₩0</strong></div>
+          <div class="metric-box m-exp"><span>지출 <em id="pExp" style="font-style:normal;">0%</em></span><strong id="mExpense">₩0</strong></div>
         </div>
 
         <div class="diff-box" id="diffBox">
@@ -236,7 +275,7 @@
         </div>
       </section>
 
-      <div style="display:flex; flex-direction:column; gap:12px;">
+      <div style="display:flex; flex-direction:column; gap:14px;">
         <section class="panel">
           <div class="panel-title"><span>생활비 · 외출비</span></div>
           <div class="bars" id="livingBars"></div>
@@ -251,7 +290,7 @@
 
     <section class="panel">
       <button type="button" class="toggle-btn" id="acctMasterToggle" aria-expanded="true">
-        <span style="font-size:13px; font-weight:800;">현재 통장 잔액</span>
+        <span style="font-size:14px; font-weight:800;">현재 통장 잔액</span>
         <span class="toggle-meta">
           <span id="acctTotal">합계 ₩0</span>
           <span class="chev" id="acctMasterChev">▼</span>
@@ -307,7 +346,7 @@
         </div>
 
         <label>비고 <input type="text" name="note" placeholder="선택 입력"></label>
-        <button class="submit" type="submit">노션에 저장</button>
+        <button class="submit" id="submitBtn" type="submit">노션에 저장</button>
       </form>
     </div>
   </div>
@@ -316,13 +355,26 @@
     const WORKER_URL = "https://notion-ledger-api.yoo-miso.workers.dev";
     const APP_KEY = "sfE79ds3af@sd#"; // Cloudflare APP_SECRET과 같은 값으로 교체
 
+    const TAB_COLORS = {
+      "수입": "#6b9071",
+      "지출": "#d48c6f",
+      "계좌이체": "#5b7c93",
+      "통장분리": "#8a7396",
+      "고정비": "#c79a4b"
+    };
+
+    const RESERVE_ORDER = ["경조사비", "여행비", "계산동", "청천동", "도현 의류/잡화", "세금/차량"];
+
     let categories = [];
     let accounts = [];
     let currentTab = "수입";
+    let selectedYm = "";
     let acctSectionOpen = true;
     const openSummaryGroups = new Set(["목돈", "청약", "예비비", "생활비", "현금"]);
 
     const form = document.getElementById("f");
+    const ymSelect = document.getElementById("ymSelect");
+    const submitBtn = document.getElementById("submitBtn");
     const catBox = document.getElementById("catBox");
     const accBox = document.getElementById("accBox");
     const majorWrap = document.getElementById("majorWrap");
@@ -387,6 +439,7 @@
       const isIncome = currentTab === "수입";
       const isTransfer = currentTab === "계좌이체" || currentTab === "통장분리";
 
+      submitBtn.style.background = TAB_COLORS[currentTab] || "#6b9071";
       catBox.classList.toggle("hidden", isTransfer);
       document.getElementById("fixedBox").classList.toggle("hidden", currentTab !== "고정비");
 
@@ -402,13 +455,14 @@
       refreshCategories();
     }
 
-    function renderBarList(items) {
+    function renderBarList(items, defaultColor) {
       if (!items.length) return `<div class="empty">표시할 데이터가 없습니다.</div>`;
       return items.map(item => {
         const base = Math.max(item.allocated, item.spent, 1);
         const allocPct = Math.min(100, (item.allocated / base) * 100);
         const spentPct = Math.min(100, (item.spent / base) * 100);
         const over = item.allocated > 0 && item.spent > item.allocated;
+        const color = over ? "#b91c1c" : (item.color || defaultColor);
         return `
           <div class="bar-item">
             <div class="bar-head">
@@ -416,8 +470,8 @@
               <span class="bar-nums">${fmt(item.spent)} / ${fmt(item.allocated)}</span>
             </div>
             <div class="track">
-              <div class="bar-alloc" style="width:${allocPct}%"></div>
-              <div class="bar-spent ${over ? "over" : ""}" style="width:${spentPct}%"></div>
+              <div class="bar-alloc" style="width:${allocPct}%; background:${item.color || defaultColor};"></div>
+              <div class="bar-spent" style="width:${spentPct}%; background:${color};"></div>
             </div>
           </div>
         `;
@@ -452,11 +506,22 @@
       ];
 
       box.innerHTML = keys.map(groupName => {
-        const list = grouped[groupName];
+        const list = [...grouped[groupName]];
+        if (groupName === "예비비") {
+          list.sort((a, b) => {
+            const ia = RESERVE_ORDER.indexOf(a.name);
+            const ib = RESERVE_ORDER.indexOf(b.name);
+            if (ia !== -1 && ib !== -1) return ia - ib;
+            if (ia !== -1) return -1;
+            if (ib !== -1) return 1;
+            return a.name.localeCompare(b.name, "ko");
+          });
+        }
         const subSum = list.reduce((s, a) => s + Number(a.balance || 0), 0);
         const isOpen = openSummaryGroups.has(groupName);
+        const cls = order.includes(groupName) ? `sum-${groupName}` : "sum-기타";
         return `
-          <div class="summary-col">
+          <div class="summary-col ${cls}">
             <button type="button" class="summary-toggle ${isOpen ? "" : "closed"}" data-group="${groupName}">
               <span>${groupName}</span>
               <span class="summary-right">
@@ -486,33 +551,78 @@
       });
     }
 
-    function renderDashboard(dash, accts) {
-      if (dash) {
-        document.getElementById("ymPill").textContent = `${dash.ym} 현황`;
-        document.getElementById("mIncome").textContent = fmt(dash.monthIncome);
-        document.getElementById("mFixed").textContent = fmt(dash.monthFixed);
-        document.getElementById("mSave").textContent = fmt(dash.monthSaveInvest);
-        document.getElementById("mExpense").textContent = fmt(dash.monthExpense);
+    function renderMonthSelect(months, activeYm) {
+      if (!months || !months.length) return;
+      ymSelect.innerHTML = months.map(m => `<option value="${m}" ${m === activeYm ? "selected" : ""}>${m} 현황</option>`).join("");
+    }
 
-        const diff = Number(dash.diff || 0);
+    function renderDashboard(dash, accts, months) {
+      if (dash) {
+        selectedYm = dash.ym;
+        renderMonthSelect(months, dash.ym);
+
+        const inc = Number(dash.monthIncome || 0);
+        const fix = Number(dash.monthFixed || 0);
+        const sav = Number(dash.monthSaveInvest || 0);
+        const exp = Number(dash.monthExpense || 0);
+        const totalOut = fix + sav + exp;
+        const diff = inc - totalOut;
+
+        document.getElementById("mIncome").textContent = fmt(inc);
+        document.getElementById("mFixed").textContent = fmt(fix);
+        document.getElementById("mSave").textContent = fmt(sav);
+        document.getElementById("mExpense").textContent = fmt(exp);
+
+        const pctFix = inc > 0 ? Math.round((fix / inc) * 100) : 0;
+        const pctSav = inc > 0 ? Math.round((sav / inc) * 100) : 0;
+        const pctExp = inc > 0 ? Math.round((exp / inc) * 100) : 0;
+        document.getElementById("pFixed").textContent = `${pctFix}%`;
+        document.getElementById("pSave").textContent = `${pctSav}%`;
+        document.getElementById("pExp").textContent = `${pctExp}%`;
+
         const diffBox = document.getElementById("diffBox");
         diffBox.className = "diff-box " + (diff < 0 ? "negative" : diff > 0 ? "positive" : "");
         document.getElementById("mDiff").textContent = (diff < 0 ? "-₩" : "₩") + Math.abs(diff).toLocaleString("ko-KR");
 
-        const pct = dash.monthIncome > 0 ? Math.min(999, Math.round((dash.totalOut / dash.monthIncome) * 100)) : 0;
-        const deg = Math.min(360, (pct / 100) * 360);
-        const color = pct > 100 ? "var(--coral)" : "var(--accent)";
-        document.getElementById("donutChart").style.background =
-          `conic-gradient(${color} 0deg ${deg}deg, #e2e8f0 ${deg}deg 360deg)`;
-        document.getElementById("donutPct").textContent = `${pct}%`;
+        const pctEl = document.getElementById("donutPct");
+        const lblEl = document.getElementById("donutLbl");
+        if (inc > 0) {
+          const remainPct = Math.round(((inc - totalOut) / inc) * 100);
+          pctEl.textContent = (remainPct > 0 ? `+${remainPct}%` : `${remainPct}%`);
+          pctEl.className = "donut-pct " + (remainPct < 0 ? "neg" : remainPct > 0 ? "pos" : "");
+          lblEl.textContent = remainPct < 0 ? "초과 비율" : "남은 비율";
+        } else {
+          pctEl.textContent = "0%";
+          pctEl.className = "donut-pct";
+          lblEl.textContent = "수입 없음";
+        }
+
+        const donut = document.getElementById("donutChart");
+        const base = Math.max(inc, totalOut, 1);
+        const degFix = (fix / base) * 360;
+        const degSav = (sav / base) * 360;
+        const degExp = (exp / base) * 360;
+        const p1 = degFix;
+        const p2 = p1 + degSav;
+        const p3 = p2 + degExp;
+        const restColor = diff < 0 ? "#f5d0d0" : "#cddfd0";
+        donut.style.background = `conic-gradient(
+          #c79a4b 0deg ${p1}deg,
+          #6d92aa ${p1}deg ${p2}deg,
+          #d48c6f ${p2}deg ${p3}deg,
+          ${restColor} ${p3}deg 360deg
+        )`;
 
         document.getElementById("livingBars").innerHTML = renderBarList([
-          { label: "생활비", ...dash.living },
-          { label: "외출비", ...dash.outing },
-          { label: "생활비 + 외출비", ...dash.livingPlusOuting }
-        ]);
+          { label: "생활비", ...dash.living, color: "#6b9071" },
+          { label: "외출비", ...dash.outing, color: "#d48c6f" },
+          { label: "생활비 + 외출비", ...dash.livingPlusOuting, color: "#5f938a" }
+        ], "#6b9071");
 
-        document.getElementById("reserveBars").innerHTML = renderBarList(dash.reserveItems || []);
+        document.getElementById("reserveBars").innerHTML = renderBarList(
+          (dash.reserveItems || []).map(x => ({ ...x, color: "#8a7396" })),
+          "#8a7396"
+        );
       }
 
       renderSummaryCols(accts);
@@ -525,9 +635,10 @@
       inAccSel.innerHTML = opts;
     }
 
-    async function loadData() {
+    async function loadData(ym = "") {
       try {
-        const res = await fetch(WORKER_URL, { headers: APP_KEY ? { "X-App-Key": APP_KEY } : {} });
+        const qs = ym ? `?ym=${encodeURIComponent(ym)}` : "";
+        const res = await fetch(`${WORKER_URL}${qs}`, { headers: APP_KEY ? { "X-App-Key": APP_KEY } : {} });
         const data = await res.json();
         if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
 
@@ -535,13 +646,17 @@
         accounts = data.accounts || [];
         renderAccountOptions();
         applyTabUI();
-        renderDashboard(data.dashboard, accounts);
+        renderDashboard(data.dashboard, accounts, data.availableMonths || []);
       } catch (err) {
         document.getElementById("summaryCols").innerHTML = `<div class="empty">로드 실패: ${err.message}</div>`;
       }
     }
 
     function bindEvents() {
+      ymSelect.addEventListener("change", () => {
+        if (ymSelect.value) loadData(ymSelect.value);
+      });
+
       document.getElementById("acctMasterToggle").addEventListener("click", () => {
         acctSectionOpen = !acctSectionOpen;
         renderSummaryCols(accounts);
@@ -597,7 +712,7 @@
             form.amount.value = "";
             form.note.value = "";
             setTodayDefault();
-            loadData();
+            loadData(selectedYm);
           } else {
             alert("저장 실패: " + out.error);
           }
