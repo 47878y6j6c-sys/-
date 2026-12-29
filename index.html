@@ -576,9 +576,9 @@ const SAMPLE = {
     lastYear: { mgmt: 224000, elec: 65400, gas: 118900 }
   },
   cards: [
-    { name: "이음카드 미소", spent: 597000, target: 500000 },
-    { name: "롯데 가전", spent: 48270, target: 300000 },
     { name: "롯데 365", spent: 0, target: 500000 },
+    { name: "롯데 가전", spent: 48270, target: 300000 },
+    { name: "이음카드 미소", spent: 597000, target: 500000 },
     { name: "이음카드 기상", spent: 90000, target: 500000 }
   ],
   tax: [
@@ -833,7 +833,7 @@ function renderAll(d) {
 
   const src = rangeData || d;
 
-  // 1. 수입 대비 배분
+  // 1. 수입 대비 사용금액
   const used = src.fixed + src.save + src.spend;
   const diff = src.income - used;
   const overAmt = diff < 0 ? Math.abs(diff) : 0;
@@ -886,13 +886,13 @@ function renderAll(d) {
   document.getElementById("incomeDiffLabel").textContent = diff < 0 ? "초과" : "잉여금";
   document.getElementById("incomeDiffVal").textContent = diff < 0 ? won(diff) : "+" + won(diff);
 
-  // 2. 예산대비
+  // 2. 예산 대비
   const totalBudget = src.livingBudget + src.outingBudget;
   const totalSpent = src.livingSpent + src.outingSpent;
   const bRows = [
     { name: "생활비", s: src.livingSpent, t: src.livingBudget, color: "#6f9c7c" },
     { name: "외출비", s: src.outingSpent, t: src.outingBudget, color: "#e8a86b" },
-    { name: "생활비 + 외출비", s: totalSpent, t: totalBudget, color: "#7c9ec3" }
+    { name: "합계", s: totalSpent, t: totalBudget, color: "#7c9ec3" }
   ];
   document.getElementById("livingBudgetList").innerHTML = bRows.map(r => {
     const gap = r.t - r.s;
@@ -911,29 +911,103 @@ function renderAll(d) {
       </div>`;
   }).join("");
 
-  // 소분류별 사용금액 (전월 점선 경계 + 당월 유색 막대)
-  const sortedSubs = [...src.subcats].sort((a, b) => b.amount - a.amount);
-  const subMax = Math.max(...sortedSubs.map(s => Math.max(num(s.amount, 0), num(s.prev, 0))), 1);
-  document.getElementById("subcatList").innerHTML = sortedSubs.map(s => {
+  // 소분류별 사용금액
+  // 전월 금액: 막대 내부 왼쪽
+  // 당월 금액: 막대 오른쪽
+  // 차액: 초과 / 절약 배지
+
+const sortedSubs = [...src.subcats].sort(
+  (a, b) => b.amount - a.amount
+);
+
+const subMax = Math.max(
+  ...sortedSubs.map(s =>
+    Math.max(num(s.amount, 0), num(s.prev, 0))
+  ),
+  1
+);
+
+document.getElementById("subcatList").innerHTML =
+  sortedSubs.map(s => {
+
     const cur = num(s.amount, 0);
     const prev = num(s.prev, 0);
     const diff = cur - prev;
-    const isOver = prev > 0 && diff > 0;
-    const curW = Math.min(100, (cur / subMax) * 100).toFixed(2);
-    const prevW = Math.min(100, (prev / subMax) * 100).toFixed(2);
-    const barColor = isOver ? "#e58e92" : (prev > 0 ? "#6f9c7c" : "#7c9ec3");
-    const showDiff = prev > 0 && diff !== 0;
-    const diffPos = Math.min(78, Math.max(curW, prevW));
+
+    const isOver = diff > 0;
+    const isSave = diff < 0;
+
+    const curW = Math.min(
+      100, (cur / subMax) * 100
+    ).toFixed(2);
+
+    const prevW = Math.min(
+      100, (prev / subMax) * 100
+    ).toFixed(2);
+
+    const barColor =
+      isOver ? "#df8b8f" :
+      isSave ? "#6f9c7c" :
+      "#7c9ec3";
+
+    let badgeClass = "same";
+    let badgeText = "변동 없음";
+
+    if (prev === 0) {
+      badgeClass = "same";
+      badgeText = "전월 없음";
+    } else if (isOver) {
+      badgeClass = "over";
+      badgeText = `▲ ${won(diff)} 초과`;
+    } else if (isSave) {
+      badgeClass = "save";
+      badgeText = `▼ ${won(Math.abs(diff))} 절약`;
+    }
+
     return `
       <div class="subcat-row">
-        <div class="subcat-name">${s.name}</div>
-        <div class="subcat-track-wrap">
-          <div class="subcat-fill" style="width:${curW}%;background:${barColor}"></div>
-          ${prev > 0 ? `<div class="subcat-prev-line" style="left:${prevW}%"></div><div class="subcat-prev-lbl" style="left:${prevW}%">전월 ${won(prev)}</div>` : ""}
-          ${showDiff ? `<div class="subcat-diff ${isOver ? "over" : "save"}" style="left:${diffPos}%">${isOver ? `▲ ${won(diff)} 초과` : `▼ ${won(Math.abs(diff))} 절약`}</div>` : ""}
+
+        <div class="subcat-name">
+          ${s.name}
         </div>
-        <div class="subcat-amt ${isOver ? "over" : (prev > 0 && diff < 0 ? "save" : "")}">${won(cur)}</div>
-      </div>`;
+
+        <div class="subcat-track-wrap">
+
+          <div
+            class="subcat-fill"
+            style="
+              width:${curW}%;
+              background:${barColor};
+            ">
+          </div>
+
+          ${
+            prev > 0
+              ? `
+                <div
+                  class="subcat-prev-line"
+                  style="left:${prevW}%">
+                </div>
+
+                <div class="subcat-prev-lbl">
+                  전월 ${won(prev)}
+                </div>
+              `
+              : ""
+          }
+
+        </div>
+
+        <div class="subcat-amt">
+          ${won(cur)}
+        </div>
+
+        <div class="subcat-badge ${badgeClass}">
+          ${badgeText}
+        </div>
+
+      </div>
+    `;
   }).join("");
 
   // 3. 공과금 비교
