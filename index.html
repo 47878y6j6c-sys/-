@@ -203,18 +203,18 @@
   .acct-total { margin-top: auto; padding-top: 6px; border-top: 1px solid rgba(0,0,0,0.08); display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 800; }
 
   /* Entry Form */
-  .entry-card { display: grid; grid-template-columns: 140px 1fr; gap: 16px; align-items: stretch; }
+  .entry-card { display: grid; grid-template-columns: 148px 1fr; gap: 16px; align-items: stretch; min-height: 290px; }
   @media (max-width: 720px) { .entry-card { grid-template-columns: 1fr; } }
-  .entry-tabs { display: flex; flex-direction: column; gap: 8px; }
+  .entry-tabs { display: flex; flex-direction: column; gap: 7px; }
   .tab-btn {
     border: 1px solid var(--border); background: #faf9f6; border-radius: 10px;
-    padding: 10px 8px; font-size: 13px; font-weight: 700; color: #5f5c54;
+    padding: 9px 8px; font-size: 13px; font-weight: 700; color: #5f5c54;
     cursor: pointer; text-align: center;
   }
   .tab-btn.active[data-tab="수입"] { background: #dfeee3; border-color: #b7d6be; color: #2b5c3b; }
   .tab-btn.active[data-tab="지출"] { background: #f7e1e2; border-color: #e7c0c2; color: #8c2d38; }
   .tab-btn.active[data-tab="계좌이체"] { background: #e2ebf4; border-color: #c2d4e6; color: #2f5278; }
-  .tab-divider { height: 1px; background: var(--border); margin: 4px 0; }
+  .tab-divider { height: 1px; background: var(--border); margin: 2px 0; }
   .batch-btn {
     border: 1px solid var(--amber-bd); background: var(--amber-bg); color: #7a4e12;
     border-radius: 10px; padding: 9px 6px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center;
@@ -293,7 +293,6 @@
 
   <!-- 상단 3열: 수입 대비 배분 / 예산대비+소분류 / 공과금 비교(1안) -->
   <div class="row-top">
-    <!-- 1. 수입 대비 배분 -->
     <section class="card" id="incomeCard">
       <div class="card-head">
         <div class="card-title">수입 대비 배분</div>
@@ -309,7 +308,6 @@
       </div>
     </section>
 
-    <!-- 2. 예산대비 (예비비 제거 + 소분류 내림차순) -->
     <section class="card">
       <div class="card-head">
         <div class="card-title">예산대비</div>
@@ -327,7 +325,6 @@
       </div>
     </section>
 
-    <!-- 3. 공과금 비교 (1안: 3단 요약 + 12개월 꺾은선) -->
     <section class="card">
       <div class="card-head">
         <div class="card-title">공과금 비교</div>
@@ -435,7 +432,7 @@
   </section>
 </div>
 
-<!-- 일괄등록 모달 (고정비 / 통장정리 공용) -->
+<!-- 일괄등록 모달 -->
 <div class="modal-backdrop" id="batchModal">
   <div class="modal">
     <div class="modal-head">
@@ -465,7 +462,6 @@ const ACCOUNTS = ["선택 안 함", "토스 생활비", "토스 생활비 비상
 const PAY_METHODS = ["선택 안 함", "계좌이체", "신용카드", "체크카드", "이음카드", "현금"];
 const CARDS = ["선택 안 함", "롯데_365", "롯데_가전", "이음카드 미소", "이음카드 기상"];
 
-// 샘플 데이터 (Worker 연결 실패 시 화면 확인용)
 const SAMPLE = {
   month: "2026-12",
   income: 3592791, fixed: 2679860, save: 0, spend: 1733043,
@@ -493,16 +489,9 @@ const SAMPLE = {
     { name: "롯데 365", spent: 0, target: 500000 },
     { name: "이음카드 기상", spent: 90000, target: 500000 }
   ],
-  // 급여·25% 초과분은 화면 미노출, 내부 계산용만 보유
   tax: [
-    {
-      owner: "미소", threshold25: 7047168, limit: 3000000,
-      credit: 48270, debit: 837100, cashReceipt: 0, market: 0, transit: 0, culture: 0
-    },
-    {
-      owner: "기상", threshold25: 5000000, limit: 3000000,
-      credit: 0, debit: 229940, cashReceipt: 0, market: 0, transit: 0, culture: 0
-    }
+    { owner: "미소", threshold25: 7047168, limit: 3000000, credit: 48270, debit: 837100, cashReceipt: 0, market: 0, transit: 0, culture: 0 },
+    { owner: "기상", threshold25: 5000000, limit: 3000000, credit: 0, debit: 229940, cashReceipt: 0, market: 0, transit: 0, culture: 0 }
   ],
   accounts: [
     { group: "목돈", cls: "c1", items: [["국민 목돈", 2232987],["카카오 목돈", -1836900],["하나 기상", 0]] },
@@ -525,11 +514,91 @@ const SAMPLE = {
 };
 
 let currentTab = "수입";
-let batchMode = "fixed"; // 'fixed' | 'bank'
+let batchMode = "fixed";
 let batchRows = [];
 let state = SAMPLE;
 
-const won = n => (n < 0 ? "-₩" : "₩") + Math.abs(Math.round(n)).toLocaleString("ko-KR");
+const num = (v, fallback = 0) => {
+  if (typeof v === "number") return Number.isFinite(v) ? v : fallback;
+  if (typeof v === "string") {
+    const cleaned = Number(v.replace(/[^0-9.-]/g, ""));
+    return Number.isFinite(cleaned) ? cleaned : fallback;
+  }
+  return fallback;
+};
+
+const pad12 = (arr, fallbackArr) => {
+  if (!Array.isArray(arr) || !arr.length) return [...fallbackArr];
+  const out = arr.slice(0, 12).map(v => num(v, 0));
+  while (out.length < 12) out.push(0);
+  return out;
+};
+
+function normalizeDashboard(raw) {
+  const r = raw && typeof raw === "object" ? raw : {};
+  const u = r.utilities && typeof r.utilities === "object" ? r.utilities : {};
+  const hasRealNumbers = ["income", "fixed", "spend", "livingSpent", "outingSpent"].some(k => r[k] !== undefined);
+  if (!hasRealNumbers) return SAMPLE;
+
+  return {
+    ...SAMPLE,
+    ...r,
+    income: num(r.income, 0),
+    fixed: num(r.fixed, 0),
+    save: num(r.save, 0),
+    spend: num(r.spend, 0),
+    livingBudget: num(r.livingBudget, SAMPLE.livingBudget),
+    livingSpent: num(r.livingSpent, 0),
+    outingBudget: num(r.outingBudget, SAMPLE.outingBudget),
+    outingSpent: num(r.outingSpent, 0),
+    subcats: Array.isArray(r.subcats)
+      ? r.subcats.map(s => ({ name: String(s?.name || "기타"), amount: num(s?.amount, 0) }))
+      : SAMPLE.subcats,
+    utilities: {
+      labels: Array.isArray(u.labels) && u.labels.length === 12 ? u.labels : SAMPLE.utilities.labels,
+      mgmt: pad12(u.mgmt, SAMPLE.utilities.mgmt),
+      elec: pad12(u.elec, SAMPLE.utilities.elec),
+      gas:  pad12(u.gas,  SAMPLE.utilities.gas),
+      lastYear: {
+        mgmt: num(u.lastYear?.mgmt, 0),
+        elec: num(u.lastYear?.elec, 0),
+        gas:  num(u.lastYear?.gas,  0)
+      }
+    },
+    cards: Array.isArray(r.cards)
+      ? r.cards.map(c => ({ name: String(c?.name || ""), spent: num(c?.spent, 0), target: Math.max(0, num(c?.target, 0)) }))
+      : SAMPLE.cards,
+    tax: Array.isArray(r.tax) && r.tax.length
+      ? r.tax.map(t => ({
+          owner: String(t?.owner || ""),
+          threshold25: Math.max(1, num(t?.threshold25, 5000000)),
+          limit: Math.max(1, num(t?.limit, 3000000)),
+          credit: num(t?.credit, 0),
+          debit: num(t?.debit, 0),
+          cashReceipt: num(t?.cashReceipt, 0),
+          market: num(t?.market, 0),
+          transit: num(t?.transit, 0),
+          culture: num(t?.culture, 0)
+        }))
+      : SAMPLE.tax,
+    accounts: Array.isArray(r.accounts) && r.accounts.length
+      ? r.accounts.map((g, idx) => ({
+          group: String(g?.group || `그룹${idx + 1}`),
+          cls: g?.cls || `c${(idx % 5) + 1}`,
+          items: Array.isArray(g?.items) ? g.items.map(it => [String(it?.[0] || ""), num(it?.[1], 0)]) : []
+        }))
+      : SAMPLE.accounts,
+    fixedTemplates: Array.isArray(r.fixedTemplates) && r.fixedTemplates.length ? r.fixedTemplates : SAMPLE.fixedTemplates,
+    bankTemplates: Array.isArray(r.bankTemplates) && r.bankTemplates.length ? r.bankTemplates : SAMPLE.bankTemplates
+  };
+}
+
+const won = n => {
+  const v = num(n, 0);
+  return (v < 0 ? "-₩" : "₩") + Math.abs(Math.round(v)).toLocaleString("ko-KR");
+};
+const pctOf = (part, total) => (total > 0 ? Math.round((num(part, 0) / total) * 100) : 0);
+
 const toast = msg => {
   const el = document.getElementById("toast");
   el.textContent = msg; el.classList.add("show");
@@ -543,7 +612,6 @@ function apiHeaders(isJson = false) {
   return h;
 }
 
-// 연말정산 예상 소득공제액 계산 (중복 집계 방지)
 function calcTaxOwner(t) {
   const totalSpend = t.credit + t.debit + t.cashReceipt + t.market + t.transit + t.culture;
   const remain25 = Math.max(0, t.threshold25 - totalSpend);
@@ -562,52 +630,59 @@ function calcTaxOwner(t) {
   );
   const remainLimit = Math.max(0, t.limit - expected);
 
-  const needCredit = Math.ceil(remainLimit / 0.15);
-  const needDebitCash = Math.ceil(remainLimit / 0.30);
-
-  return { achieved, remain25, expected, remainLimit, needCredit, needDebitCash };
+  return {
+    achieved,
+    remain25,
+    expected,
+    remainLimit,
+    needCredit: Math.ceil(remainLimit / 0.15),
+    needDebitCash: Math.ceil(remainLimit / 0.30)
+  };
 }
 
-function renderAll(d) {
+function renderAll(raw) {
+  const d = normalizeDashboard(raw);
+  state = d;
+
   const used = d.fixed + d.save + d.spend;
   const diff = d.income - used;
   const overAmt = diff < 0 ? Math.abs(diff) : 0;
-  const pct = d.income > 0 ? Math.round((used / d.income) * 100) : 0;
+  const pct = pctOf(used, d.income);
   const scaleMax = Math.max(d.income, used, 1);
 
   const statusPill = document.getElementById("incomeStatusPill");
   if (diff < 0) {
     statusPill.className = "pill pill-red";
-    statusPill.textContent = `초과 -${pct - 100}%`;
+    statusPill.textContent = `초과 -${Math.max(0, pct - 100)}%`;
   } else {
     statusPill.className = "pill pill-green";
-    statusPill.textContent = `여유 ${100 - pct}%`;
+    statusPill.textContent = `여유 ${Math.max(0, 100 - pct)}%`;
   }
   document.getElementById("incomeSubTitle").textContent = `수입 대비 배분 현황 (${pct}% 사용)`;
 
-  const w = v => ((v / scaleMax) * 100).toFixed(2) + "%";
-  const incPos = ((d.income / scaleMax) * 100).toFixed(2) + "%";
+  const w = v => ((Math.max(0, v) / scaleMax) * 100).toFixed(2) + "%";
+  const incPos = ((Math.max(0, d.income) / scaleMax) * 100).toFixed(2) + "%";
   document.getElementById("incomeStack").innerHTML = `
     <div class="income-line-top" style="left:${incPos}">수입 100%</div>
     <div class="income-line" style="left:${incPos}"></div>
     <div class="income-line-bot" style="left:${incPos}">100%</div>
     <div class="stack-bar">
-      ${d.fixed ? `<div class="stack-seg seg-fixed" style="width:${w(d.fixed)}">고정비 ${Math.round(d.fixed/d.income*100)}%</div>` : ""}
+      ${d.fixed ? `<div class="stack-seg seg-fixed" style="width:${w(d.fixed)}">고정비 ${pctOf(d.fixed, d.income)}%</div>` : ""}
       ${d.save ? `<div class="stack-seg seg-save" style="width:${w(d.save)}">저축</div>` : ""}
       ${d.spend ? `<div class="stack-seg seg-spend" style="width:${w(Math.min(d.spend, Math.max(0, d.income - d.fixed - d.save)))}">지출</div>` : ""}
       ${overAmt ? `<div class="stack-seg seg-over" style="width:${w(overAmt)}">초과</div>` : ""}
     </div>
   `;
   document.getElementById("incomeLegend").innerHTML = `
-    <span><i class="dot" style="background:#f2c299"></i>고정비(${Math.round(d.fixed/d.income*100)}%)</span>
-    <span><i class="dot" style="background:#b8cde3"></i>저축(${Math.round(d.save/d.income*100)}%)</span>
-    <span><i class="dot" style="background:#eeb7b9"></i>지출(${Math.round(d.spend/d.income*100)}%)</span>
+    <span><i class="dot" style="background:#f2c299"></i>고정비(${pctOf(d.fixed, d.income)}%)</span>
+    <span><i class="dot" style="background:#b8cde3"></i>저축(${pctOf(d.save, d.income)}%)</span>
+    <span><i class="dot" style="background:#eeb7b9"></i>지출(${pctOf(d.spend, d.income)}%)</span>
   `;
   document.getElementById("incomeKpis").innerHTML = `
     <div class="kpi" style="background:#eef5f0"><div class="kpi-top"><span>수입</span></div><div class="kpi-val">${won(d.income)}</div></div>
-    <div class="kpi" style="background:#fdf4ea"><div class="kpi-top"><span>고정비</span><span>${Math.round(d.fixed/d.income*100)}%</span></div><div class="kpi-val">${won(d.fixed)}</div></div>
-    <div class="kpi" style="background:#edf2f7"><div class="kpi-top"><span>저축/투자</span><span>${Math.round(d.save/d.income*100)}%</span></div><div class="kpi-val">${won(d.save)}</div></div>
-    <div class="kpi" style="background:#f9eded"><div class="kpi-top"><span>지출</span><span>${Math.round(d.spend/d.income*100)}%</span></div><div class="kpi-val">${won(d.spend)}</div></div>
+    <div class="kpi" style="background:#fdf4ea"><div class="kpi-top"><span>고정비</span><span>${pctOf(d.fixed, d.income)}%</span></div><div class="kpi-val">${won(d.fixed)}</div></div>
+    <div class="kpi" style="background:#edf2f7"><div class="kpi-top"><span>저축/투자</span><span>${pctOf(d.save, d.income)}%</span></div><div class="kpi-val">${won(d.save)}</div></div>
+    <div class="kpi" style="background:#f9eded"><div class="kpi-top"><span>지출</span><span>${pctOf(d.spend, d.income)}%</span></div><div class="kpi-val">${won(d.spend)}</div></div>
   `;
   const diffBox = document.getElementById("incomeDiffBox");
   diffBox.className = "diff-box " + (diff < 0 ? "over" : "surplus");
@@ -652,9 +727,9 @@ function renderAll(d) {
   const u = d.utilities;
   const idx = 11, prev = 10;
   const uDelta = (cur, old) => {
-    const diff = cur - old;
-    if (diff === 0) return `<span>변동 없음</span>`;
-    return `<span class="${diff > 0 ? "up" : "down"}">${diff > 0 ? "▲" : "▼"} ${won(Math.abs(diff))}</span>`;
+    const gap = cur - old;
+    if (gap === 0) return `<span>변동 없음</span>`;
+    return `<span class="${gap > 0 ? "up" : "down"}">${gap > 0 ? "▲" : "▼"} ${won(Math.abs(gap))}</span>`;
   };
   document.getElementById("utilCards").innerHTML = [
     { key: "mgmt", name: "관리비(전기 제외)", cls: "m" },
@@ -733,7 +808,7 @@ function renderAll(d) {
 
   let grand = 0;
   document.getElementById("acctRow").innerHTML = d.accounts.map(g => {
-    const sum = g.items.reduce((a, b) => a + b[1], 0);
+    const sum = g.items.reduce((a, b) => a + num(b[1], 0), 0);
     grand += sum;
     return `
       <div class="acct-col ${g.cls}">
@@ -840,7 +915,7 @@ function renderBatchTable() {
 
 function updateBatchSummary() {
   const sel = batchRows.filter(r => r.checked);
-  const sum = sel.reduce((a, b) => a + Number(b.amount || 0), 0);
+  const sum = sel.reduce((a, b) => a + num(b.amount, 0), 0);
   document.getElementById("batchSummary").textContent = `선택 ${sel.length}건 · 합계 ${won(sum)}`;
 }
 
@@ -863,7 +938,7 @@ document.getElementById("openBankModal").addEventListener("click", () => openBat
 document.getElementById("closeBatchModal").addEventListener("click", () => document.getElementById("batchModal").classList.remove("open"));
 
 document.getElementById("saveBatchBtn").addEventListener("click", async () => {
-  const items = batchRows.filter(r => r.checked && r.title.trim()).map(r => ({
+  const items = batchRows.filter(r => r.checked && String(r.title || "").trim()).map(r => ({
     ...r,
     type: batchMode === "fixed" ? "지출" : "계좌이체",
     isFixed: batchMode === "fixed",
@@ -884,13 +959,18 @@ document.getElementById("saveBatchBtn").addEventListener("click", async () => {
 
 // 초기 로드
 (async () => {
+  renderAll(SAMPLE);
   try {
     const res = await fetch(`${WORKER_URL}/dashboard?month=${curYM}`, {
       headers: apiHeaders(false)
     });
-    if (res.ok) state = await res.json();
-  } catch {}
-  renderAll(state);
+    if (res.ok) {
+      const json = await res.json();
+      renderAll(json);
+    }
+  } catch (err) {
+    console.warn("Dashboard fallback:", err);
+  }
 })();
 </script>
 </body>
