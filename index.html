@@ -39,15 +39,32 @@
   }
   .wrap { max-width: 1440px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 
-  /* Header */
+  /* Header & Multi-month Filter */
   .top-header {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 4px 4px 8px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 10px; padding: 4px 4px 8px;
   }
   .brand { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 800; }
+  .filter-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .year-select {
+    background: #fff; border: 1px solid var(--border); color: var(--text);
+    border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .month-chips { display: flex; flex-wrap: wrap; gap: 3px; }
+  .m-chip {
+    border: 1px solid var(--border); background: #fff; color: #66635c;
+    border-radius: 8px; padding: 4px 7px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .m-chip.active {
+    background: var(--sage); border-color: var(--sage); color: #fff;
+  }
+  .scope-summary {
+    background: var(--sage-bg); border: 1px solid var(--sage-bd); color: #2f6b43;
+    border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+  }
   .month-select {
-    background: var(--sage-bg); border: 1px solid var(--sage-bd); color: #365740;
-    border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    background: var(--sage); border: 1px solid var(--sage); color: #fff;
+    border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
   }
 
   /* Grid rows */
@@ -67,19 +84,21 @@
     box-shadow: 0 2px 10px rgba(47,47,43,0.03);
   }
   .card-head {
-    display: flex; justify-content: space-between; align-items: center;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
+  .card-head-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
   .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
   .sub-title { font-size: 12px; color: var(--muted); }
 
   /* Pills & Badges */
   .pill {
-    font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
     display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
   }
   .pill-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
   .pill-green { background: var(--sage-bg); color: #2f6b43; border: 1px solid var(--sage-bd); }
   .pill-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
+  .pill-muted { background: #f3f2ee; color: #75726a; border: 1px solid #e3e0d8; }
 
   .badge-pair {
     width: 108px; flex-shrink: 0; display: flex; justify-content: space-between; align-items: center;
@@ -90,7 +109,7 @@
   .badge-pair.lack { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
   .badge-pair.done { justify-content: center; background: var(--sage-bg); color: #2f6b43; border: 1px solid var(--sage-bd); }
 
-  /* Income Allocation (기존 스타일 복원) */
+  /* Income Allocation */
   .stack-wrap { position: relative; padding-top: 26px; padding-bottom: 24px; }
   .stack-bar {
     height: 54px; border-radius: 12px; overflow: hidden; display: flex;
@@ -292,15 +311,23 @@
 <div class="wrap">
   <header class="top-header">
     <div class="brand">🌱 일상 가계부</div>
-    <select id="monthSelect" class="month-select"></select>
+    <div class="filter-bar">
+      <select id="yearSelect" class="year-select"></select>
+      <div id="monthChips" class="month-chips"></div>
+      <span id="scopeSummary" class="scope-summary"></span>
+      <select id="monthSelect" class="month-select" title="현재 기준 월 선택"></select>
+    </div>
   </header>
 
-  <!-- 상단 3열: 수입 대비 배분 / 예산대비+소분류 / 공과금 비교(1안) -->
+  <!-- 상단 3열 -->
   <div class="row-top">
     <section class="card" id="incomeCard">
       <div class="card-head">
         <div class="card-title">수입 대비 배분</div>
-        <span class="pill" id="incomeStatusPill">-</span>
+        <div class="card-head-right">
+          <span class="pill pill-green" id="incomeScopeBadge"></span>
+          <span class="pill" id="incomeStatusPill">-</span>
+        </div>
       </div>
       <div class="sub-title" id="incomeSubTitle"></div>
       <div class="stack-wrap" id="incomeStack"></div>
@@ -315,6 +342,7 @@
     <section class="card">
       <div class="card-head">
         <div class="card-title">예산대비</div>
+        <span class="pill pill-green" id="budgetScopeBadge"></span>
       </div>
       <div class="sub-box living">
         <div class="sub-box-head"><span>생활비 · 외출비</span></div>
@@ -332,7 +360,7 @@
     <section class="card">
       <div class="card-head">
         <div class="card-title">공과금 비교</div>
-        <span class="sub-title">관리비(전기 제외) · 전기세 · 가스비</span>
+        <span class="pill pill-muted" id="utilScopeBadge">현재 기준</span>
       </div>
       <div class="util-grid" id="utilCards"></div>
       <div class="chart-box" id="utilChartBox"></div>
@@ -340,11 +368,12 @@
     </section>
   </div>
 
-  <!-- 중단 2열: 카드 실적 / 연말정산 -->
+  <!-- 중단 2열 -->
   <div class="row-mid">
     <section class="card">
       <div class="card-head">
         <div class="card-title">카드 실적</div>
+        <span class="pill pill-muted" id="cardScopeBadge">현재 기준</span>
       </div>
       <div id="cardPerfList" style="display:flex;flex-direction:column;gap:10px;"></div>
     </section>
@@ -352,6 +381,7 @@
     <section class="card">
       <div class="card-head">
         <div class="card-title">2026년 명의자별 카드 · 연말정산</div>
+        <span class="pill pill-muted" id="taxScopeBadge">현재 기준</span>
       </div>
       <div class="tax-grid" id="taxGrid"></div>
     </section>
@@ -360,7 +390,7 @@
   <!-- 현재 통장 잔액 -->
   <section class="card">
     <div class="card-head">
-      <div class="card-title">현재 통장 잔액</div>
+      <div class="card-title">현재 통장 잔액 <span class="pill pill-muted">현재 기준</span></div>
       <strong id="acctGrandTotal" style="font-size:14px;">₩0</strong>
     </div>
     <div class="acct-row" id="acctRow"></div>
@@ -401,24 +431,19 @@
           <label>분류</label>
           <select id="fSubCat">
             <option value="">선택 안 함</option>
-            <option value="식비/장보기">식비/장보기</option>
+            <option value="식비/생필품">식비/생필품</option>
             <option value="외식/배달">외식/배달</option>
-            <option value="생필품">생필품</option>
-            <option value="교통/주유">교통/주유</option>
+            <option value="병원/약국">병원/약국</option>
             <option value="카페/간식">카페/간식</option>
-            <option value="여가/문화">여가/문화</option>
+            <option value="미용실">미용실</option>
+            <option value="주차비">주차비</option>
+            <option value="입장료">입장료</option>
             <option value="고정비">고정비</option>
             <option value="기타">기타</option>
           </select>
         </div>
-        <div class="field">
-          <label>출금계좌</label>
-          <select id="fFromAcct"></select>
-        </div>
-        <div class="field">
-          <label>입금계좌</label>
-          <select id="fToAcct"></select>
-        </div>
+        <div class="field"><label>출금계좌</label><select id="fFromAcct"></select></div>
+        <div class="field"><label>입금계좌</label><select id="fToAcct"></select></div>
       </div>
 
       <div class="note-check-row">
@@ -458,10 +483,6 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// === 설정 ===
-const WORKER_URL = "https://notion-ledger-api.yoo-miso.workers.dev";
-const APP_KEY = "sfE79ds3af@sd#"; // Cloudflare APP_SECRET과 같은 값으로 교체
-
 const ACCOUNTS = ["선택 안 함", "토스 생활비", "토스 생활비 비상금", "국민 목돈", "카카오 목돈", "하나 기상", "청약 기상", "청약 미소", "현금"];
 const PAY_METHODS = ["선택 안 함", "계좌이체", "신용카드", "체크카드", "이음카드", "현금"];
 const CARDS = ["선택 안 함", "롯데_365", "롯데_가전", "이음카드 미소", "이음카드 기상"];
@@ -472,20 +493,20 @@ const SAMPLE = {
   livingBudget: 500000, livingSpent: 580590,
   outingBudget: 250000, outingSpent: 301088,
   subcats: [
-    { name: "식비/장보기", amount: 320590 },
-    { name: "외식/배달", amount: 185000 },
-    { name: "생필품", amount: 110000 },
-    { name: "교통/주유", amount: 85000 },
-    { name: "카페/간식", amount: 65000 },
-    { name: "여가/문화", amount: 61088 },
-    { name: "기타", amount: 55000 }
+    { name: "식비/생필품", amount: 420480 },
+    { name: "외식/배달", amount: 259088 },
+    { name: "병원/약국", amount: 118610 },
+    { name: "카페/간식", amount: 42000 },
+    { name: "미용실", amount: 30000 },
+    { name: "주차비", amount: 7500 },
+    { name: "입장료", amount: 4000 }
   ],
   utilities: {
     labels: ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"],
-    mgmt: [212000,205000,214000,198000,201000,199000,219000,215000,200000,203000,224000,216000],
-    elec: [42000,39000,41000,36000,35000,48000,86000,82000,49000,40000,47000,68500],
-    gas:  [136000,141000,98000,87000,36000,18000,16000,15000,31000,89000,114000,112400],
-    lastYear: { mgmt: 224000, elec: 65400, gas: 118900 }
+    mgmt: [0,0,0,0,0,0,0,0,0,0,0,0],
+    elec: [0,0,0,0,0,0,0,0,0,0,0,0],
+    gas:  [0,0,0,0,0,0,0,0,0,0,0,0],
+    lastYear: { mgmt: 0, elec: 0, gas: 0 }
   },
   cards: [
     { name: "이음카드 미소", spent: 597000, target: 500000 },
@@ -500,7 +521,7 @@ const SAMPLE = {
   accounts: [
     { group: "목돈", cls: "c1", items: [["국민 목돈", 2232987],["카카오 목돈", -1836900],["하나 기상", 0]] },
     { group: "청약", cls: "c2", items: [["청약 기상", 6140000],["청약 미소", 4180000]] },
-    { group: "예비비", cls: "c3", items: [["경조사비", 1523548],["여행비", 455260],["계산동", 134028],["청천동", 856939],["도현 의류/잡화", 81366],["세금/차량", 0]] },
+    { group: "예비비", cls: "c3", items: [["경조사비", 1523548],["계산동", 134028]] },
     { group: "생활비", cls: "c4", items: [["토스 생활비", 641433],["토스 생활비 비상금", 100]] },
     { group: "현금", cls: "c5", items: [["현금", 0]] }
   ],
@@ -517,10 +538,17 @@ const SAMPLE = {
   ]
 };
 
+const now = new Date();
+const curYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
 let currentTab = "수입";
 let batchMode = "fixed";
 let batchRows = [];
-let state = SAMPLE;
+let baseYm = curYM;
+let selectedYear = String(now.getFullYear());
+let selectedMonths = [now.getMonth() + 1];
+let currentState = SAMPLE;
+let rangeData = null; // Worker 응답 시 { income, fixed, save, spend, livingBudget, livingSpent, outingBudget, outingSpent, subcats }
 
 const num = (v, fallback = 0) => {
   if (typeof v === "number") return Number.isFinite(v) ? v : fallback;
@@ -537,6 +565,49 @@ const pad12 = (arr, fallbackArr) => {
   while (out.length < 12) out.push(0);
   return out;
 };
+
+const won = n => {
+  const v = num(n, 0);
+  return (v < 0 ? "-₩" : "₩") + Math.abs(Math.round(v)).toLocaleString("ko-KR");
+};
+const pctOf = (part, total) => (total > 0 ? Math.round((num(part, 0) / total) * 100) : 0);
+
+const toast = msg => {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2200);
+};
+
+function apiHeaders(isJson = false) {
+  const h = {};
+  if (isJson) h["Content-Type"] = "application/json";
+  if (APP_KEY) h["X-App-Key"] = APP_KEY;
+  return h;
+}
+
+function getScopeLabel() {
+  const sorted = [...selectedMonths].sort((a, b) => a - b);
+  if (sorted.length === 12) return `${selectedYear}년 전체`;
+  return `${sorted.join("·")}월 합산`;
+}
+
+function renderFilterUI() {
+  document.getElementById("yearSelect").innerHTML = ["2026", "2027", "2028"]
+    .map(y => `<option value="${y}" ${y === selectedYear ? "selected" : ""}>${y}년</option>`).join("");
+
+  document.getElementById("monthChips").innerHTML = Array.from({ length: 12 }, (_, i) => i + 1)
+    .map(m => `<button type="button" class="m-chip ${selectedMonths.includes(m) ? "active" : ""}" data-m="${m}">${m}월</button>`).join("");
+
+  const label = getScopeLabel();
+  document.getElementById("scopeSummary").textContent = label;
+  document.getElementById("incomeScopeBadge").textContent = label;
+  document.getElementById("budgetScopeBadge").textContent = label;
+
+  const baseLabel = `현재 기준 (${baseYm})`;
+  document.getElementById("utilScopeBadge").textContent = baseLabel;
+  document.getElementById("cardScopeBadge").textContent = baseLabel;
+  document.getElementById("taxScopeBadge").textContent = baseLabel;
+}
 
 function mapWorkerToState(json) {
   const dash = json?.dashboard || {};
@@ -567,15 +638,12 @@ function mapWorkerToState(json) {
       limit: 3000000,
       credit: num(ou["신용카드"], 0),
       debit: num(ou["체크카드"], 0) + num(ou["이음카드"], 0),
-      cashReceipt: 0,
-      market: 0,
-      transit: 0,
-      culture: 0
+      cashReceipt: 0, market: 0, transit: 0, culture: 0
     };
   });
 
   return {
-    month: dash.ym || SAMPLE.month,
+    month: dash.ym || baseYm,
     income: num(dash.monthIncome, 0),
     fixed: num(dash.monthFixed, 0),
     save: num(dash.monthSaveInvest, 0),
@@ -608,25 +676,6 @@ function mapWorkerToState(json) {
   };
 }
 
-const won = n => {
-  const v = num(n, 0);
-  return (v < 0 ? "-₩" : "₩") + Math.abs(Math.round(v)).toLocaleString("ko-KR");
-};
-const pctOf = (part, total) => (total > 0 ? Math.round((num(part, 0) / total) * 100) : 0);
-
-const toast = msg => {
-  const el = document.getElementById("toast");
-  el.textContent = msg; el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 2200);
-};
-
-function apiHeaders(isJson = false) {
-  const h = {};
-  if (isJson) h["Content-Type"] = "application/json";
-  if (APP_KEY) h["X-App-Key"] = APP_KEY;
-  return h;
-}
-
 function calcTaxOwner(t) {
   const totalSpend = t.credit + t.debit + t.cashReceipt + t.market + t.transit + t.culture;
   const remain25 = Math.max(0, t.threshold25 - totalSpend);
@@ -656,14 +705,17 @@ function calcTaxOwner(t) {
 }
 
 function renderAll(d) {
-  state = d;
+  currentState = d;
+  renderFilterUI();
 
-  // 1. 수입 대비 배분 (기존 스타일 복원)
-  const used = d.fixed + d.save + d.spend;
-  const diff = d.income - used;
+  const src = rangeData || d;
+
+  // 1. 수입 대비 배분
+  const used = src.fixed + src.save + src.spend;
+  const diff = src.income - used;
   const overAmt = diff < 0 ? Math.abs(diff) : 0;
-  const pct = pctOf(used, d.income);
-  const scaleMax = Math.max(d.income, used, 1);
+  const pct = pctOf(used, src.income);
+  const scaleMax = Math.max(src.income, used, 1);
 
   const statusPill = document.getElementById("incomeStatusPill");
   if (diff < 0) {
@@ -676,22 +728,22 @@ function renderAll(d) {
   document.getElementById("incomeSubTitle").textContent = `수입 대비 배분 현황 (${pct}% 사용)`;
 
   const w = v => ((Math.max(0, v) / scaleMax) * 100).toFixed(2) + "%";
-  const incPos = ((Math.max(0, d.income) / scaleMax) * 100).toFixed(2) + "%";
-  const fixedPct = pctOf(d.fixed, d.income);
-  const savePct = pctOf(d.save, d.income);
-  const spendPct = pctOf(d.spend, d.income);
+  const incPos = ((Math.max(0, src.income) / scaleMax) * 100).toFixed(2) + "%";
+  const fixedPct = pctOf(src.fixed, src.income);
+  const savePct = pctOf(src.save, src.income);
+  const spendPct = pctOf(src.spend, src.income);
   const overPct = Math.max(0, pct - 100);
-  const spendWithin = Math.min(d.spend, Math.max(0, d.income - d.fixed - d.save));
+  const spendWithin = Math.min(src.spend, Math.max(0, src.income - src.fixed - src.save));
 
   document.getElementById("incomeStack").innerHTML = `
-    <div class="income-line-top" style="left:${incPos}">총출 ${pct}% (${won(used)})</div>
+    <div class="income-line-top" style="left:${incPos}">총사용 ${won(used)}</div>
     <div class="income-line" style="left:${incPos}"></div>
     <div class="income-line-bot" style="left:${incPos}">100%</div>
     <div class="stack-bar">
-      ${d.fixed ? `<div class="stack-seg seg-fixed" style="width:${w(d.fixed)}"><span>고정비</span><span>${fixedPct}%</span></div>` : ""}
-      ${d.save ? `<div class="stack-seg seg-save" style="width:${w(d.save)}"><span>저축</span><span>${savePct}%</span></div>` : ""}
+      ${src.fixed ? `<div class="stack-seg seg-fixed" style="width:${w(src.fixed)}"><span>고정비</span><span>${fixedPct}%</span></div>` : ""}
+      ${src.save ? `<div class="stack-seg seg-save" style="width:${w(src.save)}"><span>저축</span><span>${savePct}%</span></div>` : ""}
       ${spendWithin ? `<div class="stack-seg seg-spend" style="width:${w(spendWithin)}"><span>지출</span><span>${spendPct}%</span></div>` : ""}
-      ${overAmt ? `<div class="stack-seg seg-over" style="width:${w(overAmt)}"><span>초과 ${overPct}%</span><span>${won(diff)}</span></div>` : ""}
+      ${overAmt ? `<div class="stack-seg seg-over" style="width:${w(overAmt)}"><span>초과</span><span>${overPct}%</span></div>` : ""}
     </div>
   `;
   document.getElementById("incomeLegend").innerHTML = `
@@ -701,22 +753,22 @@ function renderAll(d) {
     <span><i class="dash-sample"></i>수입 기준선(100%)</span>
   `;
   document.getElementById("incomeKpis").innerHTML = `
-    <div class="kpi" style="background:#eef5f0"><div class="kpi-top"><span>수입</span></div><div class="kpi-val">${won(d.income)}</div></div>
-    <div class="kpi" style="background:#fdf4ea"><div class="kpi-top"><span>고정비</span><span>${fixedPct}%</span></div><div class="kpi-val">${won(d.fixed)}</div></div>
-    <div class="kpi" style="background:#edf2f7"><div class="kpi-top"><span>저축/투자</span><span>${savePct}%</span></div><div class="kpi-val">${won(d.save)}</div></div>
-    <div class="kpi" style="background:#f9eded"><div class="kpi-top"><span>지출</span><span>${spendPct}%</span></div><div class="kpi-val">${won(d.spend)}</div></div>
+    <div class="kpi" style="background:#eef5f0"><div class="kpi-top"><span>수입</span></div><div class="kpi-val">${won(src.income)}</div></div>
+    <div class="kpi" style="background:#fdf4ea"><div class="kpi-top"><span>고정비</span><span>${fixedPct}%</span></div><div class="kpi-val">${won(src.fixed)}</div></div>
+    <div class="kpi" style="background:#edf2f7"><div class="kpi-top"><span>저축/투자</span><span>${savePct}%</span></div><div class="kpi-val">${won(src.save)}</div></div>
+    <div class="kpi" style="background:#f9eded"><div class="kpi-top"><span>지출</span><span>${spendPct}%</span></div><div class="kpi-val">${won(src.spend)}</div></div>
   `;
   const diffBox = document.getElementById("incomeDiffBox");
   diffBox.className = "diff-box " + (diff < 0 ? "over" : "surplus");
   document.getElementById("incomeDiffLabel").textContent = diff < 0 ? "초과" : "잉여금";
   document.getElementById("incomeDiffVal").textContent = diff < 0 ? won(diff) : "+" + won(diff);
 
-  // 2. 예산대비
-  const totalBudget = d.livingBudget + d.outingBudget;
-  const totalSpent = d.livingSpent + d.outingSpent;
+  // 2. 예산대비 (선택 구간)
+  const totalBudget = src.livingBudget + src.outingBudget;
+  const totalSpent = src.livingSpent + src.outingSpent;
   const bRows = [
-    { name: "생활비", s: d.livingSpent, t: d.livingBudget, color: "#6f9c7c" },
-    { name: "외출비", s: d.outingSpent, t: d.outingBudget, color: "#e8a86b" },
+    { name: "생활비", s: src.livingSpent, t: src.livingBudget, color: "#6f9c7c" },
+    { name: "외출비", s: src.outingSpent, t: src.outingBudget, color: "#e8a86b" },
     { name: "생활비 + 외출비", s: totalSpent, t: totalBudget, color: "#7c9ec3" }
   ];
   document.getElementById("livingBudgetList").innerHTML = bRows.map(r => {
@@ -737,7 +789,7 @@ function renderAll(d) {
   }).join("");
 
   const subColors = ["#b5a4d6","#df8b8f","#8ab496","#7c9ec3","#f2c299","#a6c6d9","#c9c4ba"];
-  const sortedSubs = [...d.subcats].sort((a, b) => b.amount - a.amount);
+  const sortedSubs = [...src.subcats].sort((a, b) => b.amount - a.amount);
   const subBase = Math.max(totalSpent, 1);
   document.getElementById("subcatList").innerHTML = sortedSubs.map((s, i) => `
     <div class="subcat-row">
@@ -747,7 +799,7 @@ function renderAll(d) {
     </div>
   `).join("");
 
-  // 3. 공과금 비교
+  // 3. 공과금 비교 (현재 기준 유지)
   const u = d.utilities;
   const idx = 11, prev = 10;
   const uDelta = (cur, old) => {
@@ -788,7 +840,7 @@ function renderAll(d) {
   document.getElementById("utilTotalLine").innerHTML =
     `합계 <strong>${won(curSum)}</strong> · 전월 ${uDelta(curSum, prevSum)} · 작년 동월 ${uDelta(curSum, lySum)}`;
 
-  // 4. 카드 실적
+  // 4. 카드 실적 (현재 기준 유지)
   document.getElementById("cardPerfList").innerHTML = d.cards.map(c => {
     const lack = Math.max(0, c.target - c.spent);
     const done = lack === 0;
@@ -808,7 +860,7 @@ function renderAll(d) {
       </div>`;
   }).join("");
 
-  // 5. 연말정산
+  // 5. 연말정산 (현재 기준 유지)
   document.getElementById("taxGrid").innerHTML = d.tax.map(t => {
     const r = calcTaxOwner(t);
     const pct = Math.min(100, (r.expected / t.limit) * 100);
@@ -832,7 +884,7 @@ function renderAll(d) {
       </div>`;
   }).join("");
 
-  // 6. 현재 통장 잔액
+  // 6. 현재 통장 잔액 (현재 기준 유지)
   let grand = 0;
   document.getElementById("acctRow").innerHTML = d.accounts.map(g => {
     const sum = g.items.reduce((a, b) => a + num(b[1], 0), 0);
@@ -854,10 +906,91 @@ function fillSelect(id, opts) {
 fillSelect("fFromAcct", ACCOUNTS);
 fillSelect("fToAcct", ACCOUNTS);
 
-const now = new Date();
-const curYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 document.getElementById("fDate").value = `${curYM}-${String(now.getDate()).padStart(2, "0")}`;
 document.getElementById("monthSelect").innerHTML = [curYM, "2026-11", "2026-10"].map(m => `<option value="${m}">${m} 현황</option>`).join("");
+
+async function loadBaseDashboard(ym) {
+  try {
+    const res = await fetch(`${WORKER_URL}/?ym=${ym}`, { headers: apiHeaders(false) });
+    if (res.ok) {
+      const json = await res.json();
+      if (json?.ok && json?.dashboard) {
+        if (Array.isArray(json.availableMonths) && json.availableMonths.length) {
+          document.getElementById("monthSelect").innerHTML =
+            json.availableMonths.map(m => `<option value="${m}" ${m === ym ? "selected" : ""}>${m} 현황</option>`).join("");
+        }
+        baseYm = json.dashboard.ym || ym;
+        renderAll(mapWorkerToState(json));
+      }
+    }
+  } catch (err) {
+    console.warn("Dashboard fallback:", err);
+  }
+}
+
+async function loadRangeSummary() {
+  const sorted = [...selectedMonths].sort((a, b) => a - b);
+  try {
+    const results = await Promise.all(sorted.map(async m => {
+      const ym = `${selectedYear}-${String(m).padStart(2, "0")}`;
+      const res = await fetch(`${WORKER_URL}/?ym=${ym}`, { headers: apiHeaders(false) });
+      if (!res.ok) return null;
+      const json = await res.json();
+      return json?.ok && json?.dashboard ? json.dashboard : null;
+    }));
+    const valid = results.filter(Boolean);
+    if (!valid.length) {
+      rangeData = null;
+      renderAll(currentState);
+      return;
+    }
+    const subMap = {};
+    let income = 0, fixed = 0, save = 0, spend = 0;
+    let livingBudget = 0, livingSpent = 0, outingBudget = 0, outingSpent = 0;
+    for (const d of valid) {
+      income += num(d.monthIncome, 0);
+      fixed += num(d.monthFixed, 0);
+      save += num(d.monthSaveInvest, 0);
+      spend += num(d.monthExpense, 0);
+      livingBudget += num(d.living?.allocated, 0);
+      livingSpent += num(d.living?.spent, 0);
+      outingBudget += num(d.outing?.allocated, 0);
+      outingSpent += num(d.outing?.spent, 0);
+      for (const s of (d.subcats || [])) {
+        subMap[s.name] = (subMap[s.name] || 0) + num(s.amount, 0);
+      }
+    }
+    rangeData = {
+      income, fixed, save, spend, livingBudget, livingSpent, outingBudget, outingSpent,
+      subcats: Object.entries(subMap).map(([name, amount]) => ({ name, amount }))
+    };
+  } catch {
+    rangeData = null;
+  }
+  renderAll(currentState);
+}
+
+document.getElementById("yearSelect").addEventListener("change", (e) => {
+  selectedYear = e.target.value;
+  loadRangeSummary();
+});
+
+document.getElementById("monthChips").addEventListener("click", (e) => {
+  const btn = e.target.closest(".m-chip");
+  if (!btn) return;
+  const m = Number(btn.dataset.m);
+  if (selectedMonths.includes(m)) {
+    if (selectedMonths.length > 1) selectedMonths = selectedMonths.filter(x => x !== m);
+  } else {
+    selectedMonths = [...selectedMonths, m].sort((a, b) => a - b);
+  }
+  loadRangeSummary();
+});
+
+document.getElementById("monthSelect").addEventListener("change", (e) => {
+  baseYm = e.target.value;
+  loadBaseDashboard(baseYm);
+});
 
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -892,7 +1025,7 @@ document.getElementById("entryForm").addEventListener("submit", async (e) => {
     if (!res.ok) throw new Error(String(res.status));
     toast("노션에 저장했습니다.");
   } catch (err) {
-    toast(err.message === "401" ? "APP_KEY 인증 실패 (401)" : "Worker 연결 확인 필요 (미리보기 모드)");
+    toast(err.message === "401" ? "APP_KEY 인증 실패 (401)" : "Worker 연결 확인 필요");
   }
 });
 
@@ -909,7 +1042,7 @@ function openBatch(mode) {
   batchMode = mode;
   document.getElementById("batchModalTitle").textContent = mode === "fixed" ? "고정비 일괄등록" : "통장정리 일괄등록";
   document.getElementById("batchMonthNotice").textContent = `저장 시 날짜는 현재 연월(${curYM}) 기준으로 자동 입력됩니다.`;
-  const src = mode === "fixed" ? state.fixedTemplates : state.bankTemplates;
+  const src = mode === "fixed" ? currentState.fixedTemplates : currentState.bankTemplates;
   batchRows = src.map(r => ({ checked: true, ...r }));
   renderBatchTable();
   document.getElementById("batchModal").classList.add("open");
@@ -987,27 +1120,13 @@ document.getElementById("saveBatchBtn").addEventListener("click", async () => {
   }
 });
 
+// === 설정 (맨 아래 배치) ===
+const WORKER_URL = "https://notion-ledger-api.yoo-miso.workers.dev";
+const APP_KEY = "sfE79ds3af@sd#"; // Cloudflare APP_SECRET과 같은 값으로 교체
+
 // 초기 로드
-(async () => {
-  renderAll(SAMPLE);
-  try {
-    const res = await fetch(`${WORKER_URL}/?ym=${curYM}`, {
-      headers: apiHeaders(false)
-    });
-    if (res.ok) {
-      const json = await res.json();
-      if (json?.ok && json?.dashboard) {
-        if (Array.isArray(json.availableMonths) && json.availableMonths.length) {
-          document.getElementById("monthSelect").innerHTML =
-            json.availableMonths.map(m => `<option value="${m}">${m} 현황</option>`).join("");
-        }
-        renderAll(mapWorkerToState(json));
-      }
-    }
-  } catch (err) {
-    console.warn("Dashboard fallback:", err);
-  }
-})();
+renderAll(SAMPLE);
+loadBaseDashboard(curYM);
 </script>
 </body>
 </html>
