@@ -44,7 +44,19 @@
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
     gap: 10px; padding: 2px 4px 6px;
   }
-  .brand { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 800; }
+  .brand-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 800; margin-right: 4px; }
+  .quick-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .q-btn {
+    border: 1px solid var(--border); background: #fff; color: #4e4c46;
+    border-radius: 9px; padding: 5px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .q-btn.inc { background: #eef5f0; border-color: #c8decb; color: #2b5c3b; }
+  .q-btn.exp { background: #fdf0f2; border-color: #f0c2c9; color: #8c2d38; }
+  .q-btn.trn { background: #edf2f7; border-color: #c9d6e4; color: #2f5278; }
+  .q-btn.fix { background: #fdf6e7; border-color: #eed8ad; color: #7a4e12; }
+  .q-btn.bnk { background: #f3eff8; border-color: #d8cee8; color: #4d3b6b; }
+
   .filter-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
   .year-select, .month-select {
     border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
@@ -87,12 +99,6 @@
   .card-tax { grid-column: 1 / -1; grid-row: 2; }
   .card-budget { height: 100%; }
 
-  .bottom-entry-wrap {
-    display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr);
-    gap: 14px; align-items: stretch;
-  }
-  #perfSlot2, #perfSlot2 > .card, .entry-card { height: 100%; }
-
   @media (max-width: 1280px) and (min-width: 769px) {
     .l1-top { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
     .card-util .util-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -100,7 +106,7 @@
     .card-util .util-delta { flex-direction: row; gap: 8px; }
   }
   @media (max-width: 1024px) {
-    .l1-top, .l1-left-stack, .bottom-entry-wrap { grid-template-columns: minmax(0, 1fr); }
+    .l1-top, .l1-left-stack { grid-template-columns: minmax(0, 1fr); }
     .card-income, .card-util, .card-tax { grid-column: auto; grid-row: auto; }
     .tax-grid { grid-template-columns: minmax(0, 1fr); }
   }
@@ -186,12 +192,17 @@
     position: relative; z-index: 5; margin-left: auto; font-size: 10.5px; font-weight: 800; color: #22221e;
     text-shadow: 0 0 3px rgba(255,255,255,0.92); white-space: nowrap; font-variant-numeric: tabular-nums;
   }
+  .budget-budget-col {
+    width: 82px; flex-shrink: 0; text-align: right; font-size: 11px; font-weight: 700;
+    color: var(--prev-text); font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
 
   .subcat-legend, .tax-note { font-size: 10.5px; color: var(--muted); }
 
   @media (max-width: 720px) {
     .bar-name { width: 56px; font-size: 11.5px; }
     .budget-bar-line, .subcat-bar-line { gap: 6px; }
+    .budget-budget-col { width: 68px; font-size: 10px; }
     .subcat-badge, .badge-pair { width: 98px; font-size: 10px; padding: 0 6px; }
   }
 
@@ -227,14 +238,18 @@
   .owner-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid rgba(0,0,0,0.07); padding-bottom: 6px; }
   .owner-name { font-size: 13.5px; font-weight: 800; }
   .tax-line, .tax-need-row { display: flex; justify-content: space-between; font-size: 11.5px; gap: 6px; }
-  .tax-need-list { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; border-top: 1px dashed rgba(0,0,0,0.08); }
+  .tax-need-list { display: flex; flex-direction: column; gap: 5px; padding-top: 4px; border-top: 1px dashed rgba(0,0,0,0.08); }
+  .tax-divider-strong { border-top: 1.5px solid rgba(47, 47, 43, 0.22); margin-top: 2px; padding-top: 6px; }
   .icon-ok { color: var(--red); font-weight: 800; }
   .icon-no { color: #2f5278; font-weight: 800; }
 
-  .rtl-limit-item { display: flex; flex-direction: column; gap: 3px; }
+  .rtl-inline-row {
+    display: grid; grid-template-columns: 64px minmax(0, 1fr) auto;
+    gap: 8px; align-items: center; font-size: 11px;
+  }
   .rtl-limit-track { position: relative; height: 10px; border-radius: 999px; background: #e8e5de; overflow: hidden; }
   .rtl-limit-fill { position: absolute; right: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--sage); }
-  .rtl-limit-meta { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--prev-text); font-variant-numeric: tabular-nums; }
+  .rtl-inline-amt { font-weight: 700; color: var(--prev-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
   /* Accounts */
   .acct-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
@@ -250,32 +265,7 @@
   .acct-item { display: flex; justify-content: space-between; font-size: 11.5px; gap: 6px; }
   .acct-total { margin-top: auto; padding-top: 5px; border-top: 1px solid rgba(0,0,0,0.08); display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; }
 
-  /* Entry & Recent 10 */
-  .entry-card { display: grid; grid-template-columns: 156px minmax(0, 1fr); gap: 14px; align-items: stretch; }
-  .entry-tabs { display: flex; flex-direction: column; gap: 7px; }
-  @media (max-width: 1024px) {
-    .entry-card { grid-template-columns: minmax(0, 1fr); }
-    .entry-tabs { flex-direction: row; flex-wrap: wrap; }
-    .tab-btn, .batch-btn { flex: 1; min-width: 84px; }
-    .tab-divider { display: none; }
-  }
-  .tab-btn, .batch-btn {
-    border: 1px solid var(--border); background: #faf9f6; border-radius: 10px;
-    padding: 9px 8px; font-size: 12px; font-weight: 700; color: #5f5c54; cursor: pointer; text-align: center;
-  }
-  .batch-btn { border-color: var(--amber-bd); background: var(--amber-bg); color: #7a4e12; }
-  .batch-btn.bank { border-color: #c9d6e4; background: var(--blue-bg); color: #365678; }
-  .tab-divider { height: 1px; background: var(--border); margin: 2px 0; }
-
-  .recent-box { border: 1px solid var(--border); border-radius: 12px; background: #faf9f6; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
-  .recent-head { font-size: 12px; font-weight: 800; display: flex; justify-content: space-between; }
-  .recent-list { max-height: 170px; overflow: auto; display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; }
-  .recent-row { display: grid; grid-template-columns: 82px 52px minmax(0, 1fr) 88px; gap: 8px; padding: 4px 6px; background: #fff; border-radius: 7px; border: 1px solid #efece6; }
-
-  .submit-btn { height: 38px; border: none; border-radius: 10px; background: var(--sage); color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer; }
-  .draft-btn { height: 38px; border: 1px solid var(--amber-bd); border-radius: 10px; background: var(--amber-bg); color: #7a4e12; font-size: 13px; font-weight: 700; cursor: pointer; padding: 0 14px; }
-  .reset-draft-btn { height: 38px; border: 1px solid var(--border); border-radius: 10px; background: #faf9f6; color: #66635c; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 0 12px; }
-
+  /* Modals */
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(30,30,26,0.42);
     display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
@@ -284,30 +274,37 @@
   .modal {
     width: 100%; max-width: 1280px; max-height: 90vh; background: var(--card);
     border-radius: 18px; border: 1px solid var(--border); padding: 20px;
-    display: flex; flex-direction: column; gap: 14px; overflow: hidden;
+    display: flex; flex-direction: column; gap: 12px; overflow: hidden;
   }
-  .modal.narrow { max-width: 680px; }
   .modal-head { display: flex; justify-content: space-between; align-items: center; }
   .modal-title { font-size: 17px; font-weight: 800; }
   .modal-close { border: 1px solid var(--border); background: #faf9f6; border-radius: 8px; padding: 5px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
-  @media (max-width: 720px) { .form-grid { grid-template-columns: minmax(0, 1fr); } }
-  .field { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; align-items: center; min-width: 0; }
-  .field label { font-size: 12px; font-weight: 600; color: #5f5c54; white-space: nowrap; }
-  .field input, .field select { width: 100%; height: 34px; border: 1px solid #dbd7cf; border-radius: 9px; padding: 0 8px; font-size: 12.5px; background: #fff; }
-  .note-check-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
-  .checks { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; font-weight: 600; }
-  .checks label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+
+  .recent-panel {
+    border: 1px solid var(--border); border-radius: 12px; background: #faf9f6;
+    padding: 8px 12px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .recent-panel-title { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .recent-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 82px; overflow: auto; }
+  .recent-chip {
+    border: 1px solid #e3e0d8; background: #fff; color: #7a776f;
+    border-radius: 8px; padding: 4px 8px; font-size: 11px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .recent-chip:hover { border-color: var(--sage); color: var(--text); }
 
   .table-scroll { overflow: auto; border: 1px solid var(--border); border-radius: 12px; }
-  table.batch-tbl { width: 100%; border-collapse: collapse; min-width: 1060px; font-size: 12.5px; }
-  .batch-tbl th { background: #f5f3ee; text-align: left; padding: 9px 8px; font-weight: 700; border-bottom: 1px solid var(--border); }
+  table.batch-tbl { width: 100%; border-collapse: collapse; min-width: 1080px; font-size: 12.5px; }
+  .batch-tbl th { background: #f5f3ee; text-align: left; padding: 9px 8px; font-weight: 700; border-bottom: 1px solid var(--border); white-space: nowrap; }
   .batch-tbl td { padding: 6px 8px; border-bottom: 1px solid #efece6; }
-  .batch-tbl input, .batch-tbl select { width: 100%; height: 30px; border: 1px solid #dbd7cf; border-radius: 7px; padding: 0 6px; font-size: 12px; }
+  .batch-tbl input, .batch-tbl select { width: 100%; height: 30px; border: 1px solid #dbd7cf; border-radius: 7px; padding: 0 6px; font-size: 12px; background: #fff; }
   .batch-tbl input[data-k="amount"] { text-align: right; font-variant-numeric: tabular-nums; }
   .add-row-btn { border: 1px dashed #bdb8ae; background: #faf9f6; color: #55524b; border-radius: 10px; padding: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
   .modal-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
   .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .submit-btn { height: 38px; border: none; border-radius: 10px; background: var(--sage); color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer; padding: 0 18px; }
+  .draft-btn { height: 38px; border: 1px solid var(--amber-bd); border-radius: 10px; background: var(--amber-bg); color: #7a4e12; font-size: 13px; font-weight: 700; cursor: pointer; padding: 0 14px; }
+  .reset-draft-btn { height: 38px; border: 1px solid var(--border); border-radius: 10px; background: #faf9f6; color: #66635c; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 0 12px; }
   .toast {
     position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
     background: #2f2f2b; color: #fff; padding: 10px 16px; border-radius: 10px;
@@ -319,7 +316,16 @@
 <body>
 <div class="wrap">
   <header class="top-header">
-    <div class="brand">🌱 일상 가계부</div>
+    <div class="brand-wrap">
+      <div class="brand">🌱 일상 가계부</div>
+      <div class="quick-actions">
+        <button type="button" class="q-btn inc" data-open-entry="수입">수입</button>
+        <button type="button" class="q-btn exp" data-open-entry="지출">지출</button>
+        <button type="button" class="q-btn trn" data-open-entry="계좌이체">계좌이체</button>
+        <button type="button" class="q-btn fix" id="openFixedModal">고정비</button>
+        <button type="button" class="q-btn bnk" id="openBankModal">통장분리</button>
+      </div>
+    </div>
     <div class="filter-bar">
       <select id="yearSelect" class="year-select"></select>
       <div class="range-bar-wrap">
@@ -415,6 +421,14 @@
               <div id="subcatList" style="display:flex;flex-direction:column;gap:10px;"></div>
             </div>
           </div>
+
+          <div class="sub-box" style="background:#fff;">
+            <div class="sub-box-head">
+              <button type="button" class="toggle-btn" data-toggle="cardPerfList"><span class="caret">▾</span>카드 실적</button>
+              <span class="pill pill-muted" id="cardScopeBadge">현재 기준</span>
+            </div>
+            <div id="cardPerfList" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
         </div>
       </section>
     </div>
@@ -429,97 +443,7 @@
       </div>
       <div class="acct-row" id="acctRow"></div>
     </section>
-
-    <div class="bottom-entry-wrap" id="bottomWrap">
-      <div id="perfSlot2">
-        <section class="card card-perf" id="cardPerfSection">
-          <div class="card-head">
-            <div class="card-title">
-              <button type="button" class="toggle-btn" data-toggle="cardPerfList"><span class="caret">▾</span>카드 실적</button>
-            </div>
-            <span class="pill pill-muted" id="cardScopeBadge">현재 기준</span>
-          </div>
-          <div id="cardPerfList" style="display:flex;flex-direction:column;gap:10px;"></div>
-        </section>
-      </div>
-      <section class="card entry-card">
-        <div class="entry-tabs">
-          <button type="button" class="tab-btn" data-open-entry="수입">수입 팝업</button>
-          <button type="button" class="tab-btn" data-open-entry="지출">지출 팝업</button>
-          <button type="button" class="tab-btn" data-open-entry="계좌이체">계좌이체 팝업</button>
-          <div class="tab-divider"></div>
-          <button type="button" class="batch-btn" id="openFixedModal">고정비 일괄등록</button>
-          <button type="button" class="batch-btn bank" id="openBankModal">통장정리 일괄등록</button>
-        </div>
-
-        <div class="recent-box">
-          <div class="recent-head">
-            <span>최근 입출금 내역 (최대 10건)</span>
-            <span class="sub-title">수입·지출·계좌이체 버튼으로 입력</span>
-          </div>
-          <div class="recent-list" id="recentTxList"></div>
-        </div>
-      </section>
-    </div>
   </main>
-</div>
-
-<div class="modal-backdrop" id="entryModal">
-  <div class="modal narrow">
-    <div class="modal-head">
-      <div class="modal-title" id="entryModalTitle">지출 등록</div>
-      <button class="modal-close" id="closeEntryModal">닫기</button>
-    </div>
-    <form class="entry-form" id="entryForm" style="display:flex;flex-direction:column;gap:10px;">
-      <div class="form-grid">
-        <div class="field"><label>날짜</label><input type="date" id="fDate" required /></div>
-        <div class="field">
-          <label>사용자</label>
-          <select id="fUser"><option value="공동">공동</option><option value="미소">미소</option><option value="기상">기상</option></select>
-        </div>
-        <div class="field"><label>사용내역</label><input type="text" id="fTitle" placeholder="예: 세계로마트, 급여" required /></div>
-        <div class="field"><label>금액</label><input type="number" id="fAmount" min="0" value="0" required /></div>
-        <div class="field">
-          <label>대분류</label>
-          <select id="fMainCat">
-            <option value="">선택 안 함</option>
-            <option value="생활비">생활비</option>
-            <option value="외출비">외출비</option>
-            <option value="고정비">고정비</option>
-            <option value="예비비">예비비</option>
-            <option value="수입">수입</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>분류</label>
-          <select id="fSubCat">
-            <option value="">선택 안 함</option>
-            <option value="식비/생필품">식비/생필품</option>
-            <option value="외식/배달">외식/배달</option>
-            <option value="병원/약국">병원/약국</option>
-            <option value="카페/간식">카페/간식</option>
-            <option value="미용실">미용실</option>
-            <option value="주차비">주차비</option>
-            <option value="입장료">입장료</option>
-            <option value="고정비">고정비</option>
-            <option value="기타">기타</option>
-          </select>
-        </div>
-        <div class="field"><label>출금계좌</label><select id="fFromAcct"></select></div>
-        <div class="field"><label>입금계좌</label><select id="fToAcct"></select></div>
-      </div>
-      <div class="note-check-row">
-        <label class="lbl">비고</label>
-        <input type="text" id="fNote" placeholder="메모 입력" style="height:34px;border:1px solid #dbd7cf;border-radius:9px;padding:0 10px;" />
-        <div class="checks">
-          <label><input type="checkbox" id="fFixed" /> 고정비</label>
-          <label><input type="checkbox" id="fCashReceipt" /> 현금영수증</label>
-          <label><input type="checkbox" id="fMarket" /> 전통시장</label>
-        </div>
-      </div>
-      <button type="submit" class="submit-btn">노션에 저장</button>
-    </form>
-  </div>
 </div>
 
 <div class="modal-backdrop" id="batchModal">
@@ -529,6 +453,12 @@
       <button class="modal-close" id="closeBatchModal">닫기</button>
     </div>
     <div class="sub-title" id="batchMonthNotice"></div>
+
+    <div class="recent-panel" id="recentPanel">
+      <div class="recent-panel-title" id="recentPanelTitle">최근 입력 내역 (클릭 시 행에 불러와 수정)</div>
+      <div class="recent-chips" id="recentChips"></div>
+    </div>
+
     <div class="table-scroll"><table class="batch-tbl" id="batchTable"></table></div>
     <button class="add-row-btn" id="addBatchRowBtn">+ 항목 추가</button>
     <div class="modal-foot">
@@ -536,7 +466,7 @@
       <div class="modal-actions">
         <button type="button" class="reset-draft-btn" id="resetDraftBtn">임시 저장 초기화</button>
         <button type="button" class="draft-btn" id="saveDraftBtn">임시 저장</button>
-        <button type="button" class="submit-btn" style="padding:0 18px;" id="saveBatchBtn">선택 항목 일괄 저장</button>
+        <button type="button" class="submit-btn" id="saveBatchBtn">선택 항목 일괄 저장</button>
       </div>
     </div>
   </div>
@@ -568,8 +498,8 @@ const TAX_EXTRA = {
   medLimit: 7000000,
   donationLimit: 10000000,
   owners: {
-    미소: { eduSpent: 0, medSpent: 0, donationSpent: 0 },
-    기상: { eduSpent: 0, medSpent: 0, donationSpent: 0 }
+    미소: { eduSpent: 0, medSpent: 0, donationSpent: 0, estDecidedTax: 0, estPaidTax: 0 },
+    기상: { eduSpent: 0, medSpent: 0, donationSpent: 0, estDecidedTax: 0, estPaidTax: 0 }
   }
 };
 
@@ -628,7 +558,6 @@ const SAMPLE = {
 const now = new Date();
 const curYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
-let currentTab = "지출";
 let batchMode = "fixed";
 let batchRows = [];
 let baseYm = curYM;
@@ -639,7 +568,7 @@ let currentState = SAMPLE;
 let rangeData = null;
 let selectedUtilKey = null;
 const collapsedMap = {};
-const recentLogs = JSON.parse(localStorage.getItem("ledger_recent_10") || "[]");
+let recentLogs = JSON.parse(localStorage.getItem("ledger_recent_logs_v2") || "[]");
 
 const CARD_ORDER = { "신용카드": 0, "체크카드": 1, "이음카드": 2 };
 const inferCardType = (name) => {
@@ -685,36 +614,28 @@ function applyToggleStates() {
   });
 }
 
-function renderRecentLogs() {
-  const sorted = [...recentLogs].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 10);
-  document.getElementById("recentTxList").innerHTML = sorted.length
-    ? sorted.map(r => `<div class="recent-row"><span>${r.date}</span><span>${r.type}</span><span>${r.desc}</span><strong style="text-align:right;">${won(r.amount)}</strong></div>`).join("")
-    : `<div class="sub-title">저장된 최근 내역이 없습니다.</div>`;
-}
-
 function calcTaxOwner(t) {
   const totalSpend = t.credit + t.debit + t.cashReceipt + t.market + t.transit + t.culture;
   const remain25 = Math.max(0, t.threshold25 - totalSpend);
   const achieved = remain25 === 0;
+  const reachPct = Math.min(100, Math.round((totalSpend / Math.max(1, t.threshold25)) * 100));
   let rem = t.threshold25;
   const use = (val) => { const d = Math.min(val, rem); rem -= d; return val - d; };
   const cEx = use(t.credit), dEx = use(t.debit + t.cashReceipt), cuEx = use(t.culture), mEx = use(t.market + t.transit);
   const expected = Math.min(t.limit, Math.round(cEx * 0.15 + dEx * 0.30 + cuEx * 0.30 + mEx * 0.40));
   const remainLimit = Math.max(0, t.limit - expected);
-  return { achieved, remain25, expected, remainLimit, needCredit: Math.ceil(remainLimit / 0.15), needDebitCash: Math.ceil(remainLimit / 0.30) };
+  return { achieved, reachPct, remain25, expected, remainLimit, needCredit: Math.ceil(remainLimit / 0.15), needDebitCash: Math.ceil(remainLimit / 0.30) };
 }
 
-function renderRtlBar(label, spent, limit) {
+function renderRtlInlineRow(label, spent, limit) {
   const pct = limit > 0 ? Math.min(100, (spent / limit) * 100) : 0;
   return `
-    <div class="rtl-limit-item">
+    <div class="rtl-inline-row">
+      <span>${label}</span>
       <div class="rtl-limit-track">
         <div class="rtl-limit-fill" style="width:${pct.toFixed(2)}%"></div>
       </div>
-      <div class="rtl-limit-meta">
-        <span>${label}</span>
-        <strong>${won(spent)} / ${won(limit)}</strong>
-      </div>
+      <span class="rtl-inline-amt">${won(spent)} / ${won(limit)}</span>
     </div>
   `;
 }
@@ -722,15 +643,25 @@ function renderRtlBar(label, spent, limit) {
 function renderTaxExtraBlock(owner) {
   const isChildOwner = TAX_EXTRA.childOwner === owner;
   const o = TAX_EXTRA.owners[owner] || {};
+  const decided = num(o.estDecidedTax, 0);
+  const paid = num(o.estPaidTax, 0);
+  const diffTax = decided - paid;
+  const diffLabel = diffTax >= 0 ? "추가납부 예상" : "환급 예상";
   return `
     <div class="tax-need-list" style="margin-top:4px;">
       <div class="tax-need-row">
         <span>자녀공제 (${TAX_EXTRA.childCount}명)</span>
         <span class="${isChildOwner ? "icon-ok" : "icon-no"}">${isChildOwner ? "✓ 적용" : "✕ 미적용"}</span>
       </div>
-      ${isChildOwner ? renderRtlBar("교육비 한도", num(o.eduSpent, 0), TAX_EXTRA.eduLimit) : ""}
-      ${renderRtlBar("의료비 한도", num(o.medSpent, 0), TAX_EXTRA.medLimit)}
-      ${renderRtlBar("기부금 한도", num(o.donationSpent, 0), TAX_EXTRA.donationLimit)}
+      ${isChildOwner ? renderRtlInlineRow("교육비 한도", num(o.eduSpent, 0), TAX_EXTRA.eduLimit) : ""}
+      ${renderRtlInlineRow("의료비 한도", num(o.medSpent, 0), TAX_EXTRA.medLimit)}
+      ${renderRtlInlineRow("기부금 한도", num(o.donationSpent, 0), TAX_EXTRA.donationLimit)}
+      <div class="tax-divider-strong">
+        <div class="tax-need-row">
+          <span>${diffLabel}</span>
+          <strong>${won(Math.abs(diffTax))}</strong>
+        </div>
+      </div>
       <div class="tax-note">결정세액 − 기납부세액(월급에서 뗀 소득세 합계) = 차감징수세액(추가 납부 또는 환급)</div>
     </div>
   `;
@@ -836,6 +767,7 @@ function renderAll(d) {
           <div class="budget-ref-bar" style="width:${((num(r.t, 0) / bMax) * 100).toFixed(2)}%"></div>
           <div class="budget-seg-base" style="width:${((num(r.s, 0) / bMax) * 100).toFixed(2)}%"></div>
         </div>
+        <span class="budget-budget-col">${won(r.t)}</span>
         <div class="subcat-badge ${badgeCls}">${badgeTxt}</div>
       </div>`;
   }).join("");
@@ -884,9 +816,11 @@ function renderAll(d) {
       <div class="owner-box ${t.owner === "미소" ? "miso" : "kisang"}">
         <div class="owner-head">
           <button type="button" class="toggle-btn owner-name" data-toggle="${bodyId}"><span class="caret">▾</span>${t.owner}</button>
-          <span class="pill ${r.achieved ? "pill-green" : "pill-amber"}">${r.achieved ? "✓ 25% 달성" : `25% 미달 (${won(r.remain25)} 부족)`}</span>
+          <span class="pill ${r.achieved ? "pill-green" : "pill-amber"}">${r.achieved ? "25% 달성" : `25% 미달 (${won(r.remain25)} 부족)`}</span>
         </div>
         <div id="${bodyId}" style="display:flex;flex-direction:column;gap:7px;">
+          <div class="tax-line"><span>25% 기준선 (${r.reachPct}%)</span><strong>${r.achieved ? "25% 달성" : `${won(r.remain25)} 남음`}</strong></div>
+          <div class="track"><div class="fill" style="width:${r.reachPct}%;background:${r.achieved ? "#6f9c7c" : "#e8a86b"}"></div></div>
           <div class="tax-line"><span>예상 소득공제액 <strong>${won(r.expected)}</strong></span><span>남은 한도 <strong>${won(r.remainLimit)}</strong></span></div>
           <div class="track"><div class="fill" style="width:${pct}%;background:${t.owner === "미소" ? "#e8a86b" : "#7c9ec3"}"></div></div>
           <div class="tax-need-list">
@@ -912,13 +846,9 @@ function renderAll(d) {
       </div>`;
   }).join("");
   document.getElementById("acctGrandTotal").textContent = `합계 ${won(grand)}`;
-  renderRecentLogs();
   applyToggleStates();
 }
 
-document.getElementById("fFromAcct").innerHTML = ACCOUNTS.map(o => `<option value="${o}">${o}</option>`).join("");
-document.getElementById("fToAcct").innerHTML = ACCOUNTS.map(o => `<option value="${o}">${o}</option>`).join("");
-document.getElementById("fDate").value = `${curYM}-${String(now.getDate()).padStart(2, "0")}`;
 document.getElementById("monthSelect").innerHTML = [curYM, "2026-11", "2026-10"].map(m => `<option value="${m}">${m} 현황</option>`).join("");
 
 async function fetchDashboardJson(ym) {
@@ -990,63 +920,57 @@ document.getElementById("rangeEnd").addEventListener("input", onRangeChange);
 document.getElementById("yearSelect").addEventListener("change", e => { selectedYear = e.target.value; loadRangeSummary(); });
 document.getElementById("monthSelect").addEventListener("change", e => { baseYm = e.target.value; loadBaseDashboard(baseYm); });
 
-document.addEventListener("click", (e) => {
-  const tBtn = e.target.closest(".toggle-btn[data-toggle]");
-  if (tBtn) { collapsedMap[tBtn.dataset.toggle] = !collapsedMap[tBtn.dataset.toggle]; applyToggleStates(); return; }
-  const uBtn = e.target.closest(".util-mini[data-util]");
-  if (uBtn) { selectedUtilKey = selectedUtilKey === uBtn.dataset.util ? null : uBtn.dataset.util; renderUtilities(currentState.utilities); return; }
-  const eBtn = e.target.closest("[data-open-entry]");
-  if (eBtn) {
-    currentTab = eBtn.dataset.openEntry;
-    document.getElementById("entryModalTitle").textContent = `${currentTab} 등록`;
-    document.getElementById("entryModal").classList.add("open");
-  }
-});
-
-document.getElementById("closeEntryModal").addEventListener("click", () => document.getElementById("entryModal").classList.remove("open"));
-
-document.getElementById("entryForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const payload = {
-    type: currentTab, group: currentTab,
-    date: document.getElementById("fDate").value, user: document.getElementById("fUser").value,
-    desc: document.getElementById("fTitle").value, amount: Number(document.getElementById("fAmount").value || 0),
-    mainCat: document.getElementById("fMainCat").value, minor: document.getElementById("fSubCat").value,
-    fromAcct: document.getElementById("fFromAcct").value, toAcct: document.getElementById("fToAcct").value,
-    note: document.getElementById("fNote").value, fixed: document.getElementById("fFixed").checked
-  };
-  recentLogs.unshift({ date: payload.date, type: payload.type, desc: payload.desc, amount: payload.amount });
-  localStorage.setItem("ledger_recent_10", JSON.stringify(recentLogs.slice(0, 10)));
-  renderRecentLogs();
-  try {
-    const res = await fetch(`${WORKER_URL}/`, { method: "POST", headers: apiHeaders(true), body: JSON.stringify(payload) });
-    if (!res.ok) throw new Error(String(res.status));
-    toast("노션에 저장했습니다.");
-    document.getElementById("entryModal").classList.remove("open");
-  } catch (err) { toast(err.message === "401" ? "APP_KEY 인증 실패 (401)" : "최근 10건 반영 · Worker 확인 필요"); }
-});
-
 function makeDayDate(day) {
   const n = new Date(), y = n.getFullYear(), m = n.getMonth() + 1;
   const lastDay = new Date(y, m, 0).getDate();
   return `${y}-${String(m).padStart(2, "0")}-${String(Math.min(Math.max(1, Number(day || 1)), lastDay)).padStart(2, "0")}`;
 }
 function sortBatchRows() { batchRows.sort((a, b) => Number(a.day || 1) - Number(b.day || 1)); }
+
+function renderRecentChips() {
+  const isEntry = ["수입", "지출", "계좌이체"].includes(batchMode);
+  const panel = document.getElementById("recentPanel");
+  if (!isEntry) { panel.style.display = "none"; return; }
+  panel.style.display = "";
+  const list = recentLogs.filter(r => r.type === batchMode).slice(0, 10);
+  document.getElementById("recentPanelTitle").textContent = `최근 ${batchMode} 내역 (클릭 시 수정용 행 추가)`;
+  document.getElementById("recentChips").innerHTML = list.length
+    ? list.map((r, idx) => `<button type="button" class="recent-chip" data-ridx="${idx}"><span>${r.date}</span><strong>${r.desc}</strong><span>${won(r.amount)}</span></button>`).join("")
+    : `<span class="sub-title">최근 ${batchMode} 기록이 없습니다.</span>`;
+}
+
 function openBatch(mode) {
   batchMode = mode;
-  document.getElementById("batchModalTitle").textContent = mode === "fixed" ? "고정비 일괄등록" : "통장정리 일괄등록";
-  const savedRaw = localStorage.getItem(draftKey(mode));
-  let src = mode === "fixed" ? currentState.fixedTemplates : currentState.bankTemplates;
-  if (savedRaw) { try { const p = JSON.parse(savedRaw); if (Array.isArray(p) && p.length) src = p; } catch {} }
-  batchRows = src.map(r => ({ checked: true, user: "공동", mainCat: mode === "fixed" ? "고정비" : "", subCat: mode === "fixed" ? "고정비" : "", ...r }));
-  sortBatchRows(); renderBatchTable();
+  const titleMap = { fixed: "고정비 일괄등록", bank: "통장분리 일괄등록", 수입: "수입 일괄등록", 지출: "지출 일괄등록", 계좌이체: "계좌이체 일괄등록" };
+  document.getElementById("batchModalTitle").textContent = titleMap[mode] || "일괄등록";
+
+  if (mode === "fixed" || mode === "bank") {
+    const savedRaw = localStorage.getItem(draftKey(mode));
+    let src = mode === "fixed" ? currentState.fixedTemplates : currentState.bankTemplates;
+    if (savedRaw) { try { const p = JSON.parse(savedRaw); if (Array.isArray(p) && p.length) src = p; } catch {} }
+    batchRows = src.map(r => ({ checked: true, user: "공동", mainCat: mode === "fixed" ? "고정비" : "", subCat: mode === "fixed" ? "고정비" : "", ...r }));
+    document.getElementById("batchMonthNotice").textContent = `저장 시 날짜는 현재 연월(${curYM}) 기준으로 자동 입력됩니다.`;
+  } else {
+    const savedRaw = localStorage.getItem(draftKey(mode));
+    if (savedRaw) {
+      try { const p = JSON.parse(savedRaw); if (Array.isArray(p) && p.length) batchRows = p; } catch {}
+    }
+    if (!batchRows.length) {
+      batchRows = [{ checked: true, title: "", day: now.getDate(), amount: 0, user: "공동", mainCat: mode === "수입" ? "수입" : "생활비", subCat: "식비/생필품", pay: "선택 안 함", card: "선택 안 함", from: "선택 안 함", to: "선택 안 함", note: "" }];
+    }
+    document.getElementById("batchMonthNotice").textContent = `${mode} 여러 건 입력 · 위 최근 내역을 클릭해 수정할 수 있습니다.`;
+  }
+  sortBatchRows();
+  renderRecentChips();
+  renderBatchTable();
   document.getElementById("batchModal").classList.add("open");
 }
+
 function renderBatchTable() {
-  const isFixed = batchMode === "fixed";
-  const head = isFixed
-    ? `<tr><th>선택</th><th>사용내역</th><th>날짜(일)</th><th style="text-align:right;">금액</th><th>사용자</th><th>대분류</th><th>분류</th><th>결제수단</th><th>카드명</th><th>출금계좌</th><th>입금계좌</th></tr>`
-    : `<tr><th>선택</th><th>사용내역</th><th>날짜(일)</th><th style="text-align:right;">금액</th><th>출금계좌</th><th>입금계좌</th></tr>`;
+  const isBank = batchMode === "bank";
+  const head = isBank
+    ? `<tr><th>선택</th><th>사용내역</th><th>날짜(일)</th><th style="text-align:right;">금액</th><th>출금계좌</th><th>입금계좌</th></tr>`
+    : `<tr><th>선택</th><th>사용내역</th><th>날짜(일)</th><th style="text-align:right;">금액</th><th>사용자</th><th>대분류</th><th>분류</th><th>결제수단</th><th>카드명</th><th>출금계좌</th><th>입금계좌</th></tr>`;
   const days = Array.from({ length: 31 }, (_, i) => i + 1);
   const opt = (arr, val) => arr.map(o => `<option value="${o}" ${o === val ? "selected" : ""}>${o}</option>`).join("");
   document.getElementById("batchTable").innerHTML = `<thead>${head}</thead><tbody>${batchRows.map((r, i) => `
@@ -1055,13 +979,38 @@ function renderBatchTable() {
       <td><input type="text" data-i="${i}" data-k="title" value="${r.title || ""}" /></td>
       <td><select data-i="${i}" data-k="day">${days.map(d => `<option value="${d}" ${Number(r.day) === d ? "selected" : ""}>${String(d).padStart(2,"0")}일</option>`).join("")}</select></td>
       <td><input type="number" data-i="${i}" data-k="amount" value="${r.amount || 0}" /></td>
-      ${isFixed ? `<td><select data-i="${i}" data-k="user">${opt(USERS, r.user || "공동")}</select></td><td><select data-i="${i}" data-k="mainCat">${opt(MAIN_CATS, r.mainCat || "고정비")}</select></td><td><select data-i="${i}" data-k="subCat">${opt(SUB_CATS, r.subCat || "고정비")}</select></td><td><select data-i="${i}" data-k="pay">${opt(PAY_METHODS, r.pay)}</select></td><td><select data-i="${i}" data-k="card">${opt(CARDS, r.card)}</select></td>` : ""}
-      <td><select data-i="${i}" data-k="from">${opt(ACCOUNTS, r.from)}</select></td>
-      <td><select data-i="${i}" data-k="to">${opt(ACCOUNTS, r.to)}</select></td>
+      ${!isBank ? `<td><select data-i="${i}" data-k="user">${opt(USERS, r.user || "공동")}</select></td><td><select data-i="${i}" data-k="mainCat">${opt(MAIN_CATS, r.mainCat || "생활비")}</select></td><td><select data-i="${i}" data-k="subCat">${opt(SUB_CATS, r.subCat || "식비/생필품")}</select></td><td><select data-i="${i}" data-k="pay">${opt(PAY_METHODS, r.pay || "선택 안 함")}</select></td><td><select data-i="${i}" data-k="card">${opt(CARDS, r.card || "선택 안 함")}</select></td>` : ""}
+      <td><select data-i="${i}" data-k="from">${opt(ACCOUNTS, r.from || "선택 안 함")}</select></td>
+      <td><select data-i="${i}" data-k="to">${opt(ACCOUNTS, r.to || "선택 안 함")}</select></td>
     </tr>`).join("")}</tbody>`;
   const sel = batchRows.filter(r => r.checked);
   document.getElementById("batchSummary").textContent = `선택 ${sel.length}건 · 합계 ${won(sel.reduce((a, b) => a + num(b.amount, 0), 0))}`;
 }
+
+document.addEventListener("click", (e) => {
+  const tBtn = e.target.closest(".toggle-btn[data-toggle]");
+  if (tBtn) { collapsedMap[tBtn.dataset.toggle] = !collapsedMap[tBtn.dataset.toggle]; applyToggleStates(); return; }
+  const uBtn = e.target.closest(".util-mini[data-util]");
+  if (uBtn) { selectedUtilKey = selectedUtilKey === uBtn.dataset.util ? null : uBtn.dataset.util; renderUtilities(currentState.utilities); return; }
+  const eBtn = e.target.closest("[data-open-entry]");
+  if (eBtn) { batchRows = []; openBatch(eBtn.dataset.openEntry); return; }
+  const rChip = e.target.closest(".recent-chip[data-ridx]");
+  if (rChip) {
+    const filtered = recentLogs.filter(r => r.type === batchMode).slice(0, 10);
+    const target = filtered[Number(rChip.dataset.ridx)];
+    if (!target) return;
+    const dayNum = Number(String(target.date || "").split("-")[2]) || now.getDate();
+    batchRows.unshift({
+      checked: true, title: target.desc || "", day: dayNum, amount: num(target.amount, 0),
+      user: target.user || "공동", mainCat: target.mainCat || batchMode, subCat: target.minor || "기타",
+      pay: target.pay || "선택 안 함", card: target.card || "선택 안 함",
+      from: target.fromAcct || "선택 안 함", to: target.toAcct || "선택 안 함"
+    });
+    renderBatchTable();
+    toast("최근 내역을 수정용 행으로 불러왔습니다.");
+  }
+});
+
 document.getElementById("batchTable").addEventListener("input", e => {
   const i = Number(e.target.dataset.i), k = e.target.dataset.k;
   if (Number.isNaN(i) || !k) return;
@@ -1069,18 +1018,44 @@ document.getElementById("batchTable").addEventListener("input", e => {
   if (k === "day") sortBatchRows();
   renderBatchTable();
 });
+
 document.getElementById("addBatchRowBtn").addEventListener("click", () => {
-  batchRows.push({ checked: true, title: "", day: now.getDate(), amount: 0, user: "공동", mainCat: "고정비", subCat: "고정비", pay: "선택 안 함", card: "선택 안 함", from: "선택 안 함", to: "선택 안 함" });
+  batchRows.push({ checked: true, title: "", day: now.getDate(), amount: 0, user: "공동", mainCat: batchMode === "수입" ? "수입" : "고정비", subCat: "고정비", pay: "선택 안 함", card: "선택 안 함", from: "선택 안 함", to: "선택 안 함" });
   sortBatchRows(); renderBatchTable();
 });
-document.getElementById("openFixedModal").addEventListener("click", () => openBatch("fixed"));
-document.getElementById("openBankModal").addEventListener("click", () => openBatch("bank"));
+
+document.getElementById("openFixedModal").addEventListener("click", () => { batchRows = []; openBatch("fixed"); });
+document.getElementById("openBankModal").addEventListener("click", () => { batchRows = []; openBatch("bank"); });
 document.getElementById("closeBatchModal").addEventListener("click", () => document.getElementById("batchModal").classList.remove("open"));
-document.getElementById("resetDraftBtn").addEventListener("click", () => { localStorage.removeItem(draftKey(batchMode)); openBatch(batchMode); toast("초기화 완료"); });
+document.getElementById("resetDraftBtn").addEventListener("click", () => { localStorage.removeItem(draftKey(batchMode)); batchRows = []; openBatch(batchMode); toast("초기화 완료"); });
 document.getElementById("saveDraftBtn").addEventListener("click", () => { localStorage.setItem(draftKey(batchMode), JSON.stringify(batchRows)); toast("임시 저장했습니다."); });
+
 document.getElementById("saveBatchBtn").addEventListener("click", async () => {
-  const items = batchRows.filter(r => r.checked && String(r.title || "").trim()).map(r => ({ ...r, desc: r.title.trim(), date: makeDayDate(r.day) }));
+  const items = batchRows.filter(r => r.checked && String(r.title || "").trim()).map(r => ({
+    ...r,
+    type: ["수입", "지출", "계좌이체"].includes(batchMode) ? batchMode : (batchMode === "fixed" ? "지출" : "계좌이체"),
+    group: batchMode === "fixed" ? "고정비" : (batchMode === "bank" ? "계좌이체" : batchMode),
+    fixed: batchMode === "fixed",
+    tab: batchMode === "bank" ? "통장분리" : "",
+    desc: r.title.trim(),
+    minor: r.subCat || "기타",
+    fromAcct: r.from || "선택 안 함",
+    toAcct: r.to || "선택 안 함",
+    date: makeDayDate(r.day)
+  }));
   if (!items.length) return toast("선택된 항목이 없습니다.");
+
+  if (["수입", "지출", "계좌이체"].includes(batchMode)) {
+    const added = items.map(it => ({
+      date: it.date, type: batchMode, desc: it.desc, amount: num(it.amount, 0),
+      user: it.user, mainCat: it.mainCat, minor: it.minor, pay: it.pay, card: it.card,
+      fromAcct: it.fromAcct, toAcct: it.toAcct
+    }));
+    recentLogs = [...added, ...recentLogs].slice(0, 50);
+    localStorage.setItem("ledger_recent_logs_v2", JSON.stringify(recentLogs));
+    renderRecentChips();
+  }
+
   try {
     const res = await fetch(`${WORKER_URL}/`, { method: "POST", headers: apiHeaders(true), body: JSON.stringify({ mode: "batch", batchType: batchMode, items }) });
     if (!res.ok) throw new Error(String(res.status));
