@@ -1,3 +1,196 @@
-const WORKER_URL = "https://notion-ledger-api.yoo-miso.workers.dev";
-const APP_KEY = "914fa2e%c09!34cc"
-```
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="일상 가계부">
+  <style>
+    body { font-family: -apple-system, sans-serif; margin: 0; padding: 14px; padding-bottom: calc(28px + env(safe-area-inset-bottom)); background: #f4f6f8; }
+    .badge { display: inline-block; font-size: 12px; background: #e8eefc; color: #1d4ed8; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; font-weight: 600; }
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
+    .tab { padding: 10px 2px; border: 1px solid #d5dbe2; border-radius: 10px; background: #fff; font-size: 12px; font-weight: 700; }
+    .tab.active { background: #111827; color: #fff; border-color: #111827; }
+    .card { background: #fff; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    label { font-size: 12px; color: #4b5563; display: flex; flex-direction: column; gap: 4px; }
+    input, select { font-size: 16px; padding: 10px; border: 1px solid #d5dbe2; border-radius: 10px; background: #fff; }
+    .card-preview { font-size: 13px; color: #111827; background: #f9fafb; padding: 8px 10px; border-radius: 8px; }
+    .hidden { display: none; }
+    button.submit { margin-top: 4px; padding: 13px; border: 0; border-radius: 12px; background: #2563eb; color: #fff; font-size: 16px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="badge">요약: 예산 현황 (고정)</div>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="수입">수입</button>
+    <button class="tab" data-tab="지출">지출</button>
+    <button class="tab" data-tab="계좌이체">계좌이체</button>
+    <button class="tab" data-tab="통장분리">통장분리</button>
+    <button class="tab" data-tab="고정비">고정비</button>
+  </div>
+
+  <form class="card" id="f">
+    <label>날짜 <input type="date" name="date" required></label>
+    <label>사용자
+      <select name="owner">
+        <option value="공동">공동</option>
+        <option value="미소">미소</option>
+        <option value="기상">기상</option>
+      </select>
+    </label>
+    <label>사용내역 <input type="text" name="desc" required placeholder="예: 세계로마트, 이체"></label>
+    <label>금액 <input type="number" name="amount" inputmode="numeric" required placeholder="0"></label>
+
+    <div id="catBox">
+      <label>대분류 <select id="majorSel"></select></label>
+      <label>분류 <select id="minorSel"></select></label>
+    </div>
+
+    <div id="payBox">
+      <label>결제수단 <select id="paySel"><option value="">선택 안 함</option></select></label>
+      <div class="card-preview" id="cardPreview">카드명: -</div>
+    </div>
+
+    <div id="accBox">
+      <label id="outLabel">출금계좌 ID/선택 <input type="text" name="outAccountId" placeholder="선택"></label>
+      <label id="inLabel">입금계좌 ID/선택 <input type="text" name="inAccountId" placeholder="선택"></label>
+    </div>
+
+    <div id="fixedBox" class="hidden">
+      <label><input type="checkbox" name="fixed" checked> 고정비 체크</label>
+    </div>
+
+    <div id="pnlBox" class="hidden">
+      <label>실현손익(해외매도) <input type="number" name="realizedPnl" placeholder="원화 기준"></label>
+    </div>
+
+    <label>비고 <input type="text" name="note" placeholder="선택"></label>
+    <button class="submit" type="submit">노션에 저장</button>
+  </form>
+
+  <script>
+    const WORKER_URL = "[https://notion-ledger-api.yoo-miso.workers.dev](https://notion-ledger-api.yoo-miso.workers.dev)";
+    const APP_KEY = "sfE79ds3af@sd#"; // Cloudflare APP_SECRET과 같은 값으로 교체
+
+    let categories = [];
+    let paymentMethods = [];
+    let currentTab = "수입";
+
+    const form = document.getElementById("f");
+    form.date.valueAsDate = new Date();
+
+    const majorSel = document.getElementById("majorSel");
+    const minorSel = document.getElementById("minorSel");
+    const paySel = document.getElementById("paySel");
+    const cardPreview = document.getElementById("cardPreview");
+
+    function effectiveGroup() {
+      if (currentTab === "계좌이체" || currentTab === "통장분리") return "계좌이체";
+      return currentTab;
+    }
+
+    function refreshCategories() {
+      const grp = effectiveGroup();
+      const filtered = categories.filter(c => c.group === grp);
+      const majors = [...new Set(filtered.map(c => c.major).filter(Boolean))];
+      majorSel.innerHTML = majors.map(m => `<option value="${m}">${m}</option>`).join("");
+      refreshMinors();
+    }
+
+    function refreshMinors() {
+      const grp = effectiveGroup();
+      const maj = majorSel.value;
+      const list = categories.filter(c => c.group === grp && c.major === maj);
+      minorSel.innerHTML = list.map(c => `<option value="${c.id}" data-minor="${c.minor}" data-excl="${c.excludeYearEnd}">${c.minor}</option>`).join("");
+      togglePnl();
+    }
+
+    function togglePnl() {
+      const minor = minorSel.selectedOptions[0]?.dataset.minor || "";
+      document.getElementById("pnlBox").classList.toggle("hidden", minor !== "해외매도");
+    }
+
+    function applyTabUI() {
+      const isTransfer = currentTab === "계좌이체" || currentTab === "통장분리";
+      document.getElementById("catBox").classList.toggle("hidden", isTransfer);
+      document.getElementById("payBox").classList.toggle("hidden", isTransfer || currentTab === "수입");
+      document.getElementById("fixedBox").classList.toggle("hidden", currentTab !== "고정비");
+      refreshCategories();
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        applyTabUI();
+      });
+    });
+
+    majorSel.addEventListener("change", refreshMinors);
+    minorSel.addEventListener("change", togglePnl);
+
+    paySel.addEventListener("change", () => {
+      const pm = paymentMethods.find(x => x.id === paySel.value);
+      cardPreview.textContent = pm ? `카드명: ${pm.cardName} (${pm.owner} · ${pm.method})` : "카드명: -";
+      if (pm?.defaultOutId && !form.outAccountId.value) {
+        form.outAccountId.value = pm.defaultOutId;
+      }
+    });
+
+    async function init() {
+      const res = await fetch(WORKER_URL, { headers: APP_KEY ? { "X-App-Key": APP_KEY } : {} });
+      const data = await res.json();
+      categories = data.categories || [];
+      paymentMethods = data.paymentMethods || [];
+      paySel.innerHTML = `<option value="">선택 안 함</option>` +
+        paymentMethods.map(p => `<option value="${p.id}">${p.cardName} (${p.owner})</option>`).join("");
+      applyTabUI();
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const opt = minorSel.selectedOptions[0];
+      const payload = {
+        tab: currentTab,
+        group: effectiveGroup(),
+        date: fd.get("date"),
+        owner: fd.get("owner"),
+        desc: fd.get("desc"),
+        amount: Number(fd.get("amount")),
+        categoryId: opt?.value || "",
+        minor: opt?.dataset.minor || "",
+        excludeYearEnd: opt?.dataset.excl === "true",
+        paymentId: paySel.value || "",
+        outAccountId: fd.get("outAccountId").trim(),
+        inAccountId: fd.get("inAccountId").trim(),
+        fixed: currentTab === "고정비" ? !!fd.get("fixed") : false,
+        realizedPnl: fd.get("realizedPnl"),
+        note: fd.get("note")
+      };
+
+      const res = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(APP_KEY ? { "X-App-Key": APP_KEY } : {})
+        },
+        body: JSON.stringify(payload)
+      });
+      const out = await res.json();
+      if (out.ok) {
+        alert("노션 입출금 내역에 저장되었습니다.");
+        form.desc.value = "";
+        form.amount.value = "";
+        form.note.value = "";
+      } else {
+        alert("저장 실패: " + out.error);
+      }
+    });
+
+    init().catch(err => alert("초기 로드 실패: " + err.message));
+  </script>
+</body>
+</html>
