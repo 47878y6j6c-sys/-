@@ -104,9 +104,6 @@
   @media (max-width: 1024px) {
     .l1-top, .l1-left-stack, .bottom-entry-wrap { grid-template-columns: minmax(0, 1fr); }
     .card-income, .card-util, .card-tax { grid-column: auto; grid-row: auto; }
-    .tax-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 640px) {
     .tax-grid { grid-template-columns: minmax(0, 1fr); }
   }
 
@@ -196,22 +193,23 @@
   .bar-row { display: flex; align-items: center; gap: 10px; }
   .bar-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .bar-label-line { display: flex; justify-content: space-between; font-size: 12px; gap: 6px; }
-  .bar-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-name { width: 76px; flex-shrink: 0; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .amt-spent { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
   .amt-target { color: var(--prev-text); font-weight: 600; font-variant-numeric: tabular-nums; }
   .track { height: 7px; border-radius: 999px; background: #e8e5de; overflow: hidden; }
   .fill { height: 100%; border-radius: 999px; }
 
-  /* 생활비/외출비/합계 */
+  /* 생활비/외출비/합계: 소분류와 동일한 막대 두께(22px) + 예산 기준바(회색) + 사용바(accent) */
   .budget-item { display: flex; flex-direction: column; gap: 4px; }
   .budget-bar-line { display: flex; align-items: center; gap: 10px; }
   .budget-seg-track {
     position: relative; flex: 1; min-width: 0; height: 22px; background: #ece9e2; border-radius: 8px;
     overflow: hidden; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px;
   }
-  .budget-seg-base { position: absolute; left: 0; top: 0; bottom: 0; background: var(--bar-accent); }
+  .budget-ref-bar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--prev-bar); z-index: 1; }
+  .budget-seg-base { position: absolute; left: 0; top: 3px; bottom: 3px; border-radius: 5px; background: var(--bar-accent); z-index: 2; }
   .budget-ref-inside {
-    position: relative; z-index: 2; font-size: 10.5px; font-weight: 700; color: var(--prev-text);
+    position: relative; z-index: 3; font-size: 10.5px; font-weight: 700; color: var(--prev-text);
     text-shadow: 0 0 3px rgba(255,255,255,0.92); white-space: nowrap; font-variant-numeric: tabular-nums;
   }
 
@@ -231,15 +229,11 @@
   .subcat-bar-line { display: flex; align-items: center; gap: 10px; }
   .subcat-track-wrap {
     position: relative; flex: 1; min-width: 0; height: 22px; background: #ece9e2; border-radius: 8px; overflow: hidden;
-    display: flex; align-items: center; justify-content: space-between; padding: 0 8px;
+    display: flex; align-items: center; justify-content: flex-end; padding: 0 8px;
   }
   .subcat-prev-bar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--prev-bar); z-index: 1; }
   .subcat-cur-bar { position: absolute; left: 0; top: 3px; bottom: 3px; border-radius: 5px; background: var(--bar-accent); z-index: 2; }
   .subcat-prev-line { position: absolute; top: 0; bottom: 0; border-left: 1.5px dashed #4a4842; z-index: 4; }
-  .subcat-prev-text {
-    position: relative; z-index: 5; font-size: 10px; font-weight: 700; color: var(--prev-text);
-    text-shadow: 0 0 3px rgba(255,255,255,0.92); white-space: nowrap; font-variant-numeric: tabular-nums;
-  }
   .subcat-cur-inside {
     position: relative; z-index: 5; margin-left: auto; font-size: 10.5px; font-weight: 800; color: #22221e;
     text-shadow: 0 0 3px rgba(255,255,255,0.92); white-space: nowrap; font-variant-numeric: tabular-nums;
@@ -467,7 +461,7 @@
           <div class="sub-box living">
             <div class="sub-box-head">
               <button type="button" class="toggle-btn" data-toggle="livingBudgetList"><span class="caret">▾</span>생활비 · 외출비</button>
-              <span class="sub-title">막대 우측 예산(전월) 기준</span>
+              <span class="sub-title">예산 기준바 · 당월 사용바</span>
             </div>
             <div id="livingBudgetList" style="display:flex;flex-direction:column;gap:10px;"></div>
           </div>
@@ -477,7 +471,7 @@
               <span class="sub-title">생활비+외출비 기준</span>
             </div>
             <div id="subcatListWrap" style="display:flex;flex-direction:column;gap:8px;flex:1;">
-              <div class="subcat-legend">회색 막대: 전월(좌측) · 막대 내부 우측: 당월 · 점선: 전월 경계</div>
+              <div class="subcat-legend">회색 막대: 전월 · 점선: 전월 경계 · 막대 내부 우측: 당월</div>
               <div id="subcatList" style="display:flex;flex-direction:column;gap:10px;"></div>
             </div>
           </div>
@@ -616,11 +610,11 @@ const DEFAULT_FIXED_DRAFT = [
 ];
 
 const TAX_EXTRA = {
-  childOwner: "미소", // 자녀공제 적용 명의자 ("미소" 또는 "기상")
+  childOwner: "미소",
   childCount: 1,
-  eduLimit: 3000000,       // 초·중·고 1명당 연 한도
-  uniformLimit: 500000,    // 교복 한도
-  fieldTripLimit: 300000,  // 체험학습비 한도
+  eduLimit: 3000000,
+  uniformLimit: 500000,
+  fieldTripLimit: 300000,
   owners: {
     미소: { eduSpent: 0, uniformSpent: 0, fieldTripSpent: 0, medSelf: 0, medChild: 0, donation: 0, insurance: 0 },
     기상: { eduSpent: 0, uniformSpent: 0, fieldTripSpent: 0, medSelf: 0, medChild: 0, donation: 0, insurance: 0 }
@@ -934,6 +928,7 @@ function renderAll(d) {
   renderFilterUI();
   const src = rangeData || d;
 
+  // 1. 수입 대비 배분
   const used = src.fixed + src.save + src.spend;
   const diff = src.income - used;
   const overAmt = diff < 0 ? Math.abs(diff) : 0;
@@ -983,6 +978,7 @@ function renderAll(d) {
   document.getElementById("incomeDiffLabel").textContent = diff < 0 ? "초과" : "잉여금";
   document.getElementById("incomeDiffVal").textContent = diff < 0 ? won(diff) : "+" + won(diff);
 
+  // 2. 예산대비 (소분류 전월/당월 막대 두께 일치)
   const totalBudget = src.livingBudget + src.outingBudget;
   const totalSpent = src.livingSpent + src.outingSpent;
   const bRows = [
@@ -990,19 +986,22 @@ function renderAll(d) {
     { name: "외출비", s: src.outingSpent, t: src.outingBudget },
     { name: "합계", s: totalSpent, t: totalBudget }
   ];
+  const bMax = Math.max(...bRows.map(r => Math.max(num(r.s, 0), num(r.t, 0))), 1);
   document.getElementById("livingBudgetList").innerHTML = bRows.map(r => {
     const gap = r.t - r.s;
     const isOver = gap < 0;
     const isSave = gap > 0;
-    const ratio = r.t > 0 ? Math.min(100, (r.s / r.t) * 100) : 0;
+    const refW = ((num(r.t, 0) / bMax) * 100).toFixed(2);
+    const curW = ((num(r.s, 0) / bMax) * 100).toFixed(2);
     const badgeCls = isOver ? "over" : (isSave ? "save" : "same");
     const badgeTxt = isOver ? `▲ ${won(Math.abs(gap))} 초과` : (isSave ? `▼ ${won(gap)} 절약` : "변동 없음");
     return `
       <div class="budget-item">
         <div class="budget-bar-line">
-          <span class="bar-name" style="width:68px;">${r.name}</span>
+          <span class="bar-name">${r.name}</span>
           <div class="budget-seg-track">
-            <div class="budget-seg-base" style="width:${ratio.toFixed(2)}%"></div>
+            <div class="budget-ref-bar" style="width:${refW}%"></div>
+            <div class="budget-seg-base" style="width:${curW}%"></div>
             <span class="budget-ref-inside">예산 ${won(r.t)}</span>
           </div>
           <div class="subcat-badge ${badgeCls}">${badgeTxt}</div>
@@ -1010,6 +1009,7 @@ function renderAll(d) {
       </div>`;
   }).join("");
 
+  // 소분류별 사용금액 (전월금액 텍스트 삭제, 생활비 라벨과 동일 스타일)
   const sortedSubs = [...src.subcats].sort((a, b) => b.amount - a.amount);
   const subMax = Math.max(...sortedSubs.map(s => Math.max(num(s.amount, 0), num(s.prev, 0))), 1);
   document.getElementById("subcatList").innerHTML = sortedSubs.map(s => {
@@ -1025,12 +1025,11 @@ function renderAll(d) {
     return `
       <div class="subcat-item">
         <div class="subcat-bar-line">
-          <span class="subcat-name" style="width:68px;">${s.name}</span>
+          <span class="bar-name">${s.name}</span>
           <div class="subcat-track-wrap">
             ${prev > 0 ? `<div class="subcat-prev-bar" style="width:${prevW}%"></div>` : ""}
             <div class="subcat-cur-bar" style="width:${curW}%"></div>
             ${prev > 0 ? `<div class="subcat-prev-line" style="left:${prevW}%"></div>` : ""}
-            <span class="subcat-prev-text">${prev > 0 ? `전월 ${won(prev)}` : ""}</span>
             <span class="subcat-cur-inside">${won(cur)}</span>
           </div>
           <div class="subcat-badge ${badgeCls}">${badgeTxt}</div>
