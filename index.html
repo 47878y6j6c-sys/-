@@ -7,17 +7,24 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="일상 가계부">
   <style>
+    * { box-sizing: border-box; }
     body { font-family: -apple-system, sans-serif; margin: 0; padding: 14px; padding-bottom: calc(28px + env(safe-area-inset-bottom)); background: #f4f6f8; }
     .badge { display: inline-block; font-size: 12px; background: #e8eefc; color: #1d4ed8; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; font-weight: 600; }
     .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
-    .tab { padding: 10px 2px; border: 1px solid #d5dbe2; border-radius: 10px; background: #fff; font-size: 12px; font-weight: 700; }
-    .tab.active { background: #111827; color: #fff; border-color: #111827; }
+    .tab { padding: 10px 2px; border: 1px solid #d5dbe2; border-radius: 10px; background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tab.active { background: #16a34a; color: #fff; border-color: #16a34a; }
     .card { background: #fff; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    label { font-size: 12px; color: #4b5563; display: flex; flex-direction: column; gap: 4px; }
-    input, select { font-size: 16px; padding: 10px; border: 1px solid #d5dbe2; border-radius: 10px; background: #fff; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-2.single { grid-template-columns: 1fr; }
+    label { font-size: 12px; color: #4b5563; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    input, select { font-size: 16px; padding: 10px; border: 1px solid #d5dbe2; border-radius: 10px; background: #fff; width: 100%; min-width: 0; }
     .card-preview { font-size: 13px; color: #111827; background: #f9fafb; padding: 8px 10px; border-radius: 8px; }
     .hidden { display: none; }
-    button.submit { margin-top: 4px; padding: 13px; border: 0; border-radius: 12px; background: #2563eb; color: #fff; font-size: 16px; font-weight: 700; }
+    button.submit { margin-top: 4px; padding: 13px; border: 0; border-radius: 12px; background: #16a34a; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+    button.submit:active { background: #15803d; }
+    @media (max-width: 520px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -31,28 +38,41 @@
   </div>
 
   <form class="card" id="f">
-    <label>날짜 <input type="date" name="date" required></label>
-    <label>사용자
-      <select name="owner">
-        <option value="공동">공동</option>
-        <option value="미소">미소</option>
-        <option value="기상">기상</option>
-      </select>
-    </label>
-    <label>사용내역 <input type="text" name="desc" required placeholder="예: 세계로마트, 급여, 이체"></label>
-    <label>금액 <input type="number" name="amount" inputmode="numeric" required placeholder="0"></label>
+    <div class="row-2">
+      <label>날짜 <input type="date" name="date" required></label>
+      <label>사용자
+        <select name="owner">
+          <option value="공동">공동</option>
+          <option value="미소">미소</option>
+          <option value="기상">기상</option>
+        </select>
+      </label>
+    </div>
 
-    <div id="catBox">
+    <div class="row-2">
+      <label>사용내역 <input type="text" name="desc" required placeholder="예: 세계로마트, 급여, 이체"></label>
+      <label>금액 <input type="number" name="amount" inputmode="numeric" required placeholder="0"></label>
+    </div>
+
+    <div id="catBox" class="row-2">
       <label id="majorWrap">대분류 <select id="majorSel"></select></label>
-      <label>분류 <select id="minorSel"></select></label>
+      <label id="minorWrap">분류 <select id="minorSel"></select></label>
     </div>
 
-    <div id="payBox">
-      <label>결제수단 <select id="paySel"><option value="">선택 안 함</option></select></label>
-      <div class="card-preview" id="cardPreview">카드명: -</div>
+    <div id="payBox" class="row-2">
+      <label>결제수단
+        <select id="payTypeSel">
+          <option value="">전체 (선택 안 함)</option>
+          <option value="신용카드">신용카드</option>
+          <option value="체크카드">체크카드</option>
+          <option value="이음카드">이음카드</option>
+        </select>
+      </label>
+      <label>카드명 <select id="paySel"><option value="">선택 안 함</option></select></label>
     </div>
+    <div class="card-preview" id="cardPreview">카드명: -</div>
 
-    <div id="accBox">
+    <div id="accBox" class="row-2">
       <label id="outWrap">출금계좌 <select id="outAccSel"><option value="">선택 안 함</option></select></label>
       <label id="inWrap">입금계좌 <select id="inAccSel"><option value="">선택 안 함</option></select></label>
     </div>
@@ -81,15 +101,19 @@
     const form = document.getElementById("f");
     form.date.valueAsDate = new Date();
 
+    const catBox = document.getElementById("catBox");
+    const payBox = document.getElementById("payBox");
+    const accBox = document.getElementById("accBox");
     const majorWrap = document.getElementById("majorWrap");
     const majorSel = document.getElementById("majorSel");
     const minorSel = document.getElementById("minorSel");
+    const payTypeSel = document.getElementById("payTypeSel");
     const paySel = document.getElementById("paySel");
+    const cardPreview = document.getElementById("cardPreview");
     const outAccSel = document.getElementById("outAccSel");
     const inAccSel = document.getElementById("inAccSel");
     const outWrap = document.getElementById("outWrap");
     const inWrap = document.getElementById("inWrap");
-    const cardPreview = document.getElementById("cardPreview");
 
     function effectiveGroup() {
       if (currentTab === "계좌이체" || currentTab === "통장분리") return "계좌이체";
@@ -102,6 +126,7 @@
 
       if (currentTab === "수입") {
         majorWrap.classList.add("hidden");
+        catBox.classList.add("single");
         minorSel.innerHTML = `<option value="">선택 안 함</option>` +
           filtered.map(c => `<option value="${c.id}" data-minor="${c.minor}" data-excl="${c.excludeYearEnd}">${c.minor}</option>`).join("");
         togglePnl();
@@ -109,6 +134,7 @@
       }
 
       majorWrap.classList.remove("hidden");
+      catBox.classList.remove("single");
       const majors = [...new Set(filtered.map(c => c.major).filter(Boolean))];
       majorSel.innerHTML = majors.map(m => `<option value="${m}">${m}</option>`).join("");
       refreshMinors();
@@ -128,17 +154,29 @@
       document.getElementById("pnlBox").classList.toggle("hidden", minor !== "해외매도");
     }
 
+    function refreshPaymentCards() {
+      const selectedType = payTypeSel.value;
+      const list = selectedType
+        ? paymentMethods.filter(p => p.method === selectedType)
+        : paymentMethods;
+
+      paySel.innerHTML = `<option value="">선택 안 함</option>` +
+        list.map(p => `<option value="${p.id}">${p.cardName}${p.owner ? ` (${p.owner})` : ""}</option>`).join("");
+      cardPreview.textContent = "카드명: -";
+    }
+
     function applyTabUI() {
       const isIncome = currentTab === "수입";
       const isTransfer = currentTab === "계좌이체" || currentTab === "통장분리";
 
-      document.getElementById("catBox").classList.toggle("hidden", isTransfer);
-      document.getElementById("payBox").classList.toggle("hidden", isTransfer || isIncome);
+      catBox.classList.toggle("hidden", isTransfer);
+      payBox.classList.toggle("hidden", isTransfer || isIncome);
+      cardPreview.classList.toggle("hidden", isTransfer || isIncome);
       document.getElementById("fixedBox").classList.toggle("hidden", currentTab !== "고정비");
 
-      // 수입은 입금계좌 위주, 나머지는 출금·입금계좌 모두 드롭다운 노출
       outWrap.classList.toggle("hidden", isIncome);
       inWrap.classList.remove("hidden");
+      accBox.classList.toggle("single", isIncome);
 
       refreshCategories();
     }
@@ -154,79 +192,8 @@
 
     majorSel.addEventListener("change", refreshMinors);
     minorSel.addEventListener("change", togglePnl);
+    payTypeSel.addEventListener("change", refreshPaymentCards);
 
     paySel.addEventListener("change", () => {
       const pm = paymentMethods.find(x => x.id === paySel.value);
-      cardPreview.textContent = pm ? `카드명: ${pm.cardName} (${pm.owner} · ${pm.method})` : "카드명: -";
-      if (pm?.defaultOutId && !outAccSel.value) {
-        outAccSel.value = pm.defaultOutId;
-      }
-    });
-
-    function renderAccountOptions() {
-      const opts = `<option value="">선택 안 함</option>` +
-        accounts.map(a => `<option value="${a.id}">${a.name}${a.owner ? ` (${a.owner})` : ""}</option>`).join("");
-      outAccSel.innerHTML = opts;
-      inAccSel.innerHTML = opts;
-    }
-
-    async function init() {
-      const res = await fetch(WORKER_URL, { headers: APP_KEY ? { "X-App-Key": APP_KEY } : {} });
-      const data = await res.json();
-      if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
-
-      categories = data.categories || [];
-      paymentMethods = data.paymentMethods || [];
-      accounts = data.accounts || [];
-
-      paySel.innerHTML = `<option value="">선택 안 함</option>` +
-        paymentMethods.map(p => `<option value="${p.id}">${p.cardName} (${p.owner})</option>`).join("");
-      renderAccountOptions();
-      applyTabUI();
-    }
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const fd = new FormData(form);
-      const opt = minorSel.selectedOptions[0];
-      const payload = {
-        tab: currentTab,
-        group: effectiveGroup(),
-        date: fd.get("date"),
-        owner: fd.get("owner"),
-        desc: fd.get("desc"),
-        amount: Number(fd.get("amount")),
-        categoryId: currentTab === "계좌이체" || currentTab === "통장분리" ? "" : (opt?.value || ""),
-        minor: opt?.dataset.minor || "",
-        excludeYearEnd: opt?.dataset.excl === "true",
-        paymentId: (currentTab === "수입" || currentTab === "계좌이체" || currentTab === "통장분리") ? "" : (paySel.value || ""),
-        outAccountId: currentTab === "수입" ? "" : outAccSel.value,
-        inAccountId: inAccSel.value,
-        fixed: currentTab === "고정비" ? !!fd.get("fixed") : false,
-        realizedPnl: fd.get("realizedPnl"),
-        note: fd.get("note")
-      };
-
-      const res = await fetch(WORKER_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(APP_KEY ? { "X-App-Key": APP_KEY } : {})
-        },
-        body: JSON.stringify(payload)
-      });
-      const out = await res.json();
-      if (out.ok) {
-        alert("노션 입출금 내역에 저장되었습니다.");
-        form.desc.value = "";
-        form.amount.value = "";
-        form.note.value = "";
-      } else {
-        alert("저장 실패: " + out.error);
-      }
-    });
-
-    init().catch(err => alert("초기 로드 실패: " + err.message));
-  </script>
-</body>
-</html>
+      cardPreview.textContent = pm ? `카드명: ${pm.cardName} (${pm
