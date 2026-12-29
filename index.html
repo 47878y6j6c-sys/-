@@ -55,7 +55,7 @@
       color: var(--ink);
       padding: 16px 14px calc(36px + env(safe-area-inset-bottom));
     }
-    .shell { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .shell { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .brand { font-size: 20px; font-weight: 850; letter-spacing: -0.4px; }
 
@@ -66,10 +66,10 @@
       height: 34px; cursor: pointer; outline: none;
     }
 
-    /* 3단 대시보드 하단 라인 일치 */
+    /* 3단 대시보드 하단 라인 일치 + 카드 실적 열 폭 확장 */
     .dash-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: stretch; }
     @media (min-width: 960px) {
-      .dash-grid { grid-template-columns: 300px 1fr 340px; }
+      .dash-grid { grid-template-columns: 290px 1fr 390px; }
     }
 
     .panel {
@@ -133,11 +133,11 @@
     .sub-kisang { background: #eef3f7; border-color: #d2dee8; }
     .sub-title { font-size: 12px; font-weight: 850; margin-bottom: 9px; color: var(--ink); display: flex; justify-content: space-between; align-items: center; }
 
-    /* image_7f7c81.jpg 구조: 왼쪽(이름+금액 위 / 막대 아래) + 오른쪽(고정폭 배지) */
+    /* 왼쪽(이름+금액 위 / 막대 아래) + 오른쪽(고정폭 배지) */
     .bars { display: flex; flex-direction: column; gap: 10px; }
     .bar-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 92px;
+      grid-template-columns: minmax(0, 1fr) 96px;
       gap: 10px;
       align-items: center;
     }
@@ -157,14 +157,15 @@
       z-index: 2;
     }
 
-    /* 고정폭 배지 (여유 / 초과 / 부족 / 실적 달성!) */
+    /* 고정폭 배지: 라벨 왼쪽, 금액 오른쪽 정렬 */
     .pill-badge {
-      width: 92px;
+      width: 96px;
       height: 24px;
+      padding: 0 7px;
       border-radius: 7px;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       font-size: 10.5px;
       font-weight: 850;
       white-space: nowrap;
@@ -173,7 +174,12 @@
     .b-ok { background: var(--badge-ok-bg); color: var(--badge-ok-txt); border: 1px solid #cce0d0; }
     .b-over { background: var(--badge-over-bg); color: var(--badge-over-txt); border: 1px solid #ecc6d2; }
     .b-lack { background: var(--badge-lack-bg); color: var(--badge-lack-txt); border: 1px solid #f0dfb2; }
-    .b-done { background: var(--badge-done-bg); color: var(--badge-done-txt); border: 1px solid #b8ded3; }
+    .b-done {
+      background: var(--badge-done-bg);
+      color: var(--badge-done-txt);
+      border: 1px solid #b8ded3;
+      justify-content: center;
+    }
 
     /* 3열: 카드 실적 & 연말정산 */
     .right-stack { display: flex; flex-direction: column; gap: 12px; height: 100%; }
@@ -532,7 +538,7 @@
       refreshCategories();
     }
 
-    // 예산대비 막대그래프 (왼쪽: 이름+금액 위 / 막대 아래, 오른쪽: 고정폭 여유/초과 배지)
+    // 예산대비 막대그래프 (+ 삭제, 라벨 왼쪽 / 금액 오른쪽 정렬)
     function renderBudgetBars(items, defaultColor) {
       if (!items.length) return `<div class="empty">표시할 데이터가 없습니다.</div>`;
       return items.map(item => {
@@ -552,8 +558,8 @@
         }
 
         const badgeHtml = isOver
-          ? `<span class="pill-badge b-over">초과 +${fmt(diff)}</span>`
-          : `<span class="pill-badge b-ok">여유 ${fmt(Math.max(0, alloc - spent))}</span>`;
+          ? `<span class="pill-badge b-over"><span>초과</span><span>${fmt(diff)}</span></span>`
+          : `<span class="pill-badge b-ok"><span>여유</span><span>${fmt(Math.max(0, alloc - spent))}</span></span>`;
 
         return `
           <div class="bar-row">
@@ -573,7 +579,7 @@
       }).join("");
     }
 
-    // 카드 실적 막대그래프 (왼쪽: 카드명+사용액/목표 위 / 막대 아래, 오른쪽: 고정폭 부족/실적달성 배지)
+    // 카드 실적 막대그래프 (부족 왼쪽 / 금액 오른쪽 정렬, 실적 달성! 가운데)
     function renderCardPerfBars(list) {
       if (!list || !list.length) return `<div class="empty">실적 대상 카드가 없습니다.</div>`;
       return list.map(c => {
@@ -586,7 +592,7 @@
 
         const badgeHtml = done
           ? `<span class="pill-badge b-done">✓ 실적 달성!</span>`
-          : `<span class="pill-badge b-lack">부족 ${fmt(lack)}</span>`;
+          : `<span class="pill-badge b-lack"><span>부족</span><span>${fmt(lack)}</span></span>`;
 
         return `
           <div class="bar-row">
@@ -605,7 +611,7 @@
       }).join("");
     }
 
-    // 연말정산 (예산대비처럼 미소/기상 파스텔 박스로 묶음)
+    // 연말정산 (미소/기상 파스텔 박스로 묶음)
     function renderAnnualCards(dash) {
       const box = document.getElementById("annualCardBox");
       if (!dash) return;
@@ -826,7 +832,6 @@
     }
 
     function bindEvents() {
-      // 모든 상단 카드 토글 연결
       document.querySelectorAll(".panel-toggle[data-target]").forEach(btn => {
         btn.addEventListener("click", () => {
           const target = document.getElementById(btn.dataset.target);
