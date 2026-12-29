@@ -27,6 +27,7 @@
     --amber-bg: #fdf6e7;
     --amber-bd: #eed8ad;
     --prev-bar: #c9c5bc;
+    --over-seg: #f3c4c7;
     --radius: 16px;
   }
 
@@ -72,17 +73,19 @@
     border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
   }
 
-  /* Layout 1안 (기본): 수입+예산 상단 2열, 수입 아래 공과금, 중단 카드실적+연말정산 */
+  /* Layout 1안 (수입:예산 = 2:3 비율) */
   .dash-layout { display: flex; flex-direction: column; gap: 14px; }
-  .l1-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  .l1-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 14px; align-items: stretch;
+  }
   .l1-left-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .l1-mid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
 
   /* Layout 2안 */
   .dash-layout.layout-2 .l1-top {
-    display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    align-items: stretch;
   }
   .dash-layout.layout-2 .l1-left-stack {
     display: grid;
@@ -94,16 +97,18 @@
   .dash-layout.layout-2 .card-util { grid-column: 2; grid-row: 1; }
   .dash-layout.layout-2 .card-tax { grid-column: 1 / -1; grid-row: 2; }
   .dash-layout.layout-2 .card-budget { height: 100%; }
-  .dash-layout.layout-2 .l1-mid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .dash-layout.layout-2 .l1-mid { grid-template-columns: minmax(0, 1fr); }
 
-  .bottom-entry-wrap { display: flex; flex-direction: column; gap: 14px; }
+  .bottom-entry-wrap { display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
   .dash-layout.layout-2 .bottom-entry-wrap {
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr);
     align-items: stretch;
+  }
+  .dash-layout.layout-2 #perfSlot2,
+  .dash-layout.layout-2 #perfSlot2 > .card,
+  .dash-layout.layout-2 .entry-card {
+    height: 100%;
   }
 
   @media (max-width: 1024px) {
@@ -150,8 +155,9 @@
   .pill-muted { background: #f3f2ee; color: #75726a; border: 1px solid #e3e0d8; }
 
   .badge-pair {
-    width: 104px; height: 26px; flex-shrink: 0; display: inline-flex; justify-content: space-between; align-items: center;
-    font-size: 11px; font-weight: 700; padding: 0 8px; border-radius: 999px; white-space: nowrap;
+    width: 114px; height: 26px; flex-shrink: 0; display: inline-flex; justify-content: space-between; align-items: center;
+    font-size: 10.5px; font-weight: 700; padding: 0 8px; border-radius: 999px; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
   .badge-pair.over { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
   .badge-pair.ok { background: var(--sage-bg); color: #2f6b43; border: 1px solid var(--sage-bd); }
@@ -213,26 +219,35 @@
   .track { height: 7px; border-radius: 999px; background: #e8e5de; overflow: hidden; }
   .fill { height: 100%; border-radius: 999px; }
 
-  /* 생활비/외출비 좌측 라벨형 (1안 예산대비 폭 확장 시) */
-  .budget-left-row {
+  /* 생활비/외출비: 소분류와 동일한 22px 막대 두께 + 초과 세그먼트 분리 */
+  .budget-seg-row {
     display: grid;
-    grid-template-columns: 96px minmax(0, 1fr) 86px 104px;
-    gap: 10px; align-items: center; font-size: 12.5px;
+    grid-template-columns: 88px minmax(0, 1fr) 86px 114px;
+    gap: 10px; align-items: center; font-size: 12px;
   }
-  .budget-left-amt { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .budget-seg-track {
+    position: relative; height: 22px; background: #ece9e2; border-radius: 8px;
+    overflow: hidden; display: flex; align-items: stretch;
+  }
+  .budget-seg-base { height: 100%; }
+  .budget-seg-over {
+    height: 100%; background: var(--over-seg);
+    border-left: 1.5px dashed var(--red);
+  }
+  .budget-seg-amt { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
   @media (max-width: 720px) {
-    .budget-left-row {
+    .budget-seg-row {
       grid-template-columns: minmax(0, 1fr) auto;
       grid-template-areas: "name badge" "bar amt";
       gap: 6px 8px;
     }
-    .budget-left-row .bar-name { grid-area: name; }
-    .budget-left-row .badge-pair { grid-area: badge; width: 112px; }
-    .budget-left-row .track { grid-area: bar; height: 10px; }
-    .budget-left-row .budget-left-amt { grid-area: amt; }
+    .budget-seg-row .bar-name { grid-area: name; }
+    .budget-seg-row .badge-pair { grid-area: badge; }
+    .budget-seg-row .budget-seg-track { grid-area: bar; height: 24px; }
+    .budget-seg-row .budget-seg-amt { grid-area: amt; }
   }
 
-  /* 소분류별 사용금액: 공통 배지 외곽 크기 통일 + PC/iPad/iPhone 반응형 */
+  /* 소분류별 사용금액: 전월 막대(회색) + 경계선 + 당월/초과 세그먼트 선명 분리 */
   .subcat-legend { font-size: 10.5px; color: var(--muted); }
   .subcat-badge {
     width: 114px; height: 26px; flex-shrink: 0;
@@ -254,28 +269,34 @@
     position: relative; height: 22px; background: #ece9e2; border-radius: 8px; overflow: hidden;
   }
   .subcat-prev-bar {
-    position: absolute; left: 0; top: 0; bottom: 0; background: var(--prev-bar); border-radius: 8px; z-index: 1;
+    position: absolute; left: 0; top: 0; bottom: 0;
+    background: var(--prev-bar); z-index: 1;
   }
-  .subcat-fill {
-    position: absolute; left: 0; top: 2px; bottom: 2px; border-radius: 6px; z-index: 2; opacity: 0.92;
+  .subcat-cur-bar {
+    position: absolute; left: 0; top: 3px; bottom: 3px;
+    border-radius: 5px; z-index: 2;
+  }
+  .subcat-over-bar {
+    position: absolute; top: 3px; bottom: 3px;
+    background: var(--over-seg); border-left: 1.5px dashed var(--red);
+    border-radius: 0 5px 5px 0; z-index: 3;
   }
   .subcat-prev-line {
-    position: absolute; top: 0; bottom: 0; border-left: 1.5px dashed #5f5c54; z-index: 3;
+    position: absolute; top: 0; bottom: 0;
+    border-left: 1.5px dashed #4a4842; z-index: 4;
   }
   .subcat-prev-text {
-    position: relative; z-index: 4; height: 100%; display: flex; align-items: center;
-    padding-left: 7px; font-size: 10px; font-weight: 700; color: #2f2f2b;
+    position: relative; z-index: 5; height: 100%; display: flex; align-items: center;
+    padding-left: 7px; font-size: 10px; font-weight: 700; color: #22221e;
+    text-shadow: 0 0 3px rgba(255,255,255,0.85);
     white-space: nowrap; font-variant-numeric: tabular-nums;
   }
   .subcat-amt { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-  /* 아이패드 (721px ~ 1024px) */
   @media (max-width: 1024px) and (min-width: 721px) {
     .subcat-row {
       grid-template-columns: 88px minmax(0, 1fr) auto;
-      grid-template-areas:
-        "name bar amt"
-        "name bar badge";
+      grid-template-areas: "name bar amt" "name bar badge";
       gap: 4px 10px;
     }
     .subcat-name { grid-area: name; }
@@ -283,14 +304,10 @@
     .subcat-amt { grid-area: amt; }
     .subcat-badge { grid-area: badge; justify-self: end; }
   }
-
-  /* 아이폰 (≤ 720px) */
   @media (max-width: 720px) {
     .subcat-row {
       grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-areas:
-        "name badge"
-        "bar  amt";
+      grid-template-areas: "name badge" "bar  amt";
       gap: 6px 8px;
     }
     .subcat-name { grid-area: name; }
@@ -396,6 +413,12 @@
     background: var(--sage); color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer;
   }
   .submit-btn:hover { opacity: 0.92; }
+  .draft-btn {
+    height: 38px; border: 1px solid var(--amber-bd); border-radius: 10px;
+    background: var(--amber-bg); color: #7a4e12; font-size: 13px; font-weight: 700;
+    cursor: pointer; padding: 0 16px;
+  }
+  .draft-btn:hover { opacity: 0.92; }
 
   /* Modal */
   .modal-backdrop {
@@ -424,11 +447,13 @@
   .batch-tbl input, .batch-tbl select {
     width: 100%; height: 30px; border: 1px solid #dbd7cf; border-radius: 7px; padding: 0 6px; font-size: 12px;
   }
+  .batch-tbl input[data-k="amount"] { text-align: right; font-variant-numeric: tabular-nums; }
   .add-row-btn {
     border: 1px dashed #bdb8ae; background: #faf9f6; color: #55524b;
     border-radius: 10px; padding: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
   }
   .modal-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .toast {
     position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
     background: #2f2f2b; color: #fff; padding: 10px 16px; border-radius: 10px;
@@ -521,6 +546,7 @@
           <div class="sub-box living">
             <div class="sub-box-head">
               <button type="button" class="toggle-btn" data-toggle="livingBudgetList"><span class="caret">▾</span>생활비 · 외출비</button>
+              <span class="sub-title">회색 초과분은 예산 초과 세그먼트</span>
             </div>
             <div id="livingBudgetList" style="display:flex;flex-direction:column;gap:8px;"></div>
           </div>
@@ -530,7 +556,7 @@
               <span class="sub-title">생활비+외출비 기준</span>
             </div>
             <div id="subcatListWrap" style="display:flex;flex-direction:column;gap:8px;flex:1;">
-              <div class="subcat-legend">회색 막대: 전월(내부 좌측 표기) · 점선: 전월 경계 · 유색 바: 당월</div>
+              <div class="subcat-legend">전월 막대(회색) · 점선 경계 · 당월/초과 세그먼트</div>
               <div id="subcatList" style="display:flex;flex-direction:column;gap:8px;"></div>
             </div>
           </div>
@@ -538,7 +564,7 @@
       </section>
     </div>
 
-    <!-- 1안 중단 (카드 실적 / 연말정산) -->
+    <!-- 1안 중단 -->
     <div class="l1-mid" id="midRow">
       <section class="card card-perf" id="cardPerfSection">
         <div class="card-head">
@@ -564,7 +590,7 @@
       <div class="acct-row" id="acctRow"></div>
     </section>
 
-    <!-- 하단 (1안: 입력 폼 전체폭 / 2안: 카드실적 + 입력 폼) -->
+    <!-- 하단 -->
     <div class="bottom-entry-wrap" id="bottomWrap">
       <div id="perfSlot2"></div>
       <section class="card entry-card">
@@ -647,7 +673,10 @@
     <button class="add-row-btn" id="addBatchRowBtn">+ 항목 추가</button>
     <div class="modal-foot">
       <strong id="batchSummary">선택 0건 · 합계 ₩0</strong>
-      <button class="submit-btn" style="padding:0 18px;margin-top:0;" id="saveBatchBtn">선택 항목 일괄 저장</button>
+      <div class="modal-actions">
+        <button type="button" class="draft-btn" id="saveDraftBtn">임시 저장</button>
+        <button type="button" class="submit-btn" style="padding:0 18px;margin-top:0;" id="saveBatchBtn">선택 항목 일괄 저장</button>
+      </div>
     </div>
   </div>
 </div>
@@ -725,6 +754,7 @@ let rangeData = null;
 let selectedUtilKey = null;
 const collapsedMap = {};
 
+const draftKey = (mode) => `ledger_batch_draft_${mode}`;
 const num = (v, fallback = 0) => {
   if (typeof v === "number") return Number.isFinite(v) ? v : fallback;
   if (typeof v === "string") {
@@ -980,7 +1010,7 @@ function renderAll(d) {
   document.getElementById("incomeDiffLabel").textContent = diff < 0 ? "초과" : "잉여금";
   document.getElementById("incomeDiffVal").textContent = diff < 0 ? won(diff) : "+" + won(diff);
 
-  // 2. 예산대비 (1안은 좌측 라벨형으로 확장)
+  // 2. 예산대비 (22px 두께 통일 + 초과 세그먼트 분리)
   const totalBudget = src.livingBudget + src.outingBudget;
   const totalSpent = src.livingSpent + src.outingSpent;
   const bRows = [
@@ -991,30 +1021,22 @@ function renderAll(d) {
   document.getElementById("livingBudgetList").innerHTML = bRows.map(r => {
     const gap = r.t - r.s;
     const isOver = gap < 0;
-    const ratio = r.t > 0 ? Math.min(100, (r.s / r.t) * 100) : 0;
-    if (currentLayout === "1") {
-      return `
-        <div class="budget-left-row">
-          <span class="bar-name">${r.name}</span>
-          <div class="track"><div class="fill" style="width:${ratio}%;background:${isOver ? "#df8b8f" : r.color}"></div></div>
-          <span class="budget-left-amt">${won(r.s)}</span>
-          <div class="badge-pair ${isOver ? "over" : "ok"}"><span>${isOver ? "초과" : "여유"}</span><span>${won(Math.abs(gap))}</span></div>
-        </div>`;
-    }
+    const scale = Math.max(r.t, r.s, 1);
+    const baseW = ((Math.min(r.s, r.t) / scale) * 100).toFixed(2);
+    const overW = isOver ? ((Math.abs(gap) / scale) * 100).toFixed(2) : "0";
     return `
-      <div class="bar-row">
-        <div class="bar-main">
-          <div class="bar-label-line">
-            <span class="bar-name">${r.name}</span>
-            <span><span class="amt-spent">${won(r.s)}</span> / <span class="amt-target">${won(r.t)}</span></span>
-          </div>
-          <div class="track"><div class="fill" style="width:${ratio}%;background:${isOver ? "#df8b8f" : r.color}"></div></div>
+      <div class="budget-seg-row">
+        <span class="bar-name">${r.name}</span>
+        <div class="budget-seg-track">
+          <div class="budget-seg-base" style="width:${baseW}%;background:${r.color}"></div>
+          ${isOver ? `<div class="budget-seg-over" style="width:${overW}%"></div>` : ""}
         </div>
+        <span class="budget-seg-amt">${won(r.s)}</span>
         <div class="badge-pair ${isOver ? "over" : "ok"}"><span>${isOver ? "초과" : "여유"}</span><span>${won(Math.abs(gap))}</span></div>
       </div>`;
   }).join("");
 
-  // 소분류별 사용금액 (공통 배지 크기 + 전월 막대 내부 좌측 표기 + 접두사 없는 당월 금액)
+  // 소분류별 사용금액 (전월 회색 바 + 경계선 + 당월/초과 세그먼트 분리)
   const sortedSubs = [...src.subcats].sort((a, b) => b.amount - a.amount);
   const subMax = Math.max(...sortedSubs.map(s => Math.max(num(s.amount, 0), num(s.prev, 0))), 1);
   document.getElementById("subcatList").innerHTML = sortedSubs.map(s => {
@@ -1023,17 +1045,19 @@ function renderAll(d) {
     const gap = cur - prev;
     const isOver = prev > 0 && gap > 0;
     const isSave = prev > 0 && gap < 0;
-    const curW = Math.min(100, (cur / subMax) * 100).toFixed(2);
-    const prevW = Math.min(100, (prev / subMax) * 100).toFixed(2);
-    const barColor = isOver ? "#e58e92" : (isSave ? "#6f9c7c" : "#7c9ec3");
+    const prevW = ((prev / subMax) * 100).toFixed(2);
+    const curBaseW = ((Math.min(cur, prev > 0 ? prev : cur) / subMax) * 100).toFixed(2);
+    const overSegW = isOver ? ((gap / subMax) * 100).toFixed(2) : "0";
+    const curColor = isOver ? "#e0878c" : (isSave ? "#6f9c7c" : "#7c9ec3");
     const badgeCls = prev === 0 ? "same" : (isOver ? "over" : (isSave ? "save" : "same"));
     const badgeTxt = prev === 0 ? "전월 없음" : (isOver ? `▲ ${won(gap)} 초과` : (isSave ? `▼ ${won(Math.abs(gap))} 절약` : "변동 없음"));
     return `
       <div class="subcat-row">
         <div class="subcat-name">${s.name}</div>
         <div class="subcat-track-wrap">
-          <div class="subcat-prev-bar" style="width:${prevW}%"></div>
-          <div class="subcat-fill" style="width:${curW}%;background:${barColor}"></div>
+          ${prev > 0 ? `<div class="subcat-prev-bar" style="width:${prevW}%"></div>` : ""}
+          <div class="subcat-cur-bar" style="width:${curBaseW}%;background:${curColor}"></div>
+          ${isOver ? `<div class="subcat-over-bar" style="left:${prevW}%;width:${overSegW}%"></div>` : ""}
           ${prev > 0 ? `<div class="subcat-prev-line" style="left:${prevW}%"></div>` : ""}
           <div class="subcat-prev-text">${prev > 0 ? `전월 ${won(prev)}` : ""}</div>
         </div>
@@ -1117,24 +1141,11 @@ function renderAll(d) {
 
 document.addEventListener("click", (e) => {
   const lBtn = e.target.closest(".layout-btn[data-layout]");
-  if (lBtn) {
-    currentLayout = lBtn.dataset.layout;
-    renderAll(currentState);
-    return;
-  }
+  if (lBtn) { currentLayout = lBtn.dataset.layout; renderAll(currentState); return; }
   const tBtn = e.target.closest(".toggle-btn[data-toggle]");
-  if (tBtn) {
-    const id = tBtn.dataset.toggle;
-    collapsedMap[id] = !collapsedMap[id];
-    applyToggleStates();
-    return;
-  }
+  if (tBtn) { const id = tBtn.dataset.toggle; collapsedMap[id] = !collapsedMap[id]; applyToggleStates(); return; }
   const uBtn = e.target.closest(".util-mini[data-util]");
-  if (uBtn) {
-    const key = uBtn.dataset.util;
-    selectedUtilKey = selectedUtilKey === key ? null : key;
-    renderUtilities(currentState.utilities);
-  }
+  if (uBtn) { const key = uBtn.dataset.util; selectedUtilKey = selectedUtilKey === key ? null : key; renderUtilities(currentState.utilities); }
 });
 
 function fillSelect(id, opts) {
@@ -1243,8 +1254,17 @@ function makeDayDate(day) {
 function openBatch(mode) {
   batchMode = mode;
   document.getElementById("batchModalTitle").textContent = mode === "fixed" ? "고정비 일괄등록" : "통장정리 일괄등록";
-  document.getElementById("batchMonthNotice").textContent = `저장 시 날짜는 현재 연월(${curYM}) 기준으로 자동 입력됩니다.`;
-  const src = mode === "fixed" ? currentState.fixedTemplates : currentState.bankTemplates;
+  const savedRaw = localStorage.getItem(draftKey(mode));
+  let src = mode === "fixed" ? currentState.fixedTemplates : currentState.bankTemplates;
+  let hasDraft = false;
+  if (savedRaw) {
+    try {
+      const parsed = JSON.parse(savedRaw);
+      if (Array.isArray(parsed) && parsed.length) { src = parsed; hasDraft = true; }
+    } catch {}
+  }
+  document.getElementById("batchMonthNotice").textContent =
+    `저장 시 날짜는 현재 연월(${curYM}) 기준으로 자동 입력됩니다.${hasDraft ? " · 임시 저장된 값을 불러왔습니다." : ""}`;
   batchRows = src.map(r => ({ checked: true, ...r }));
   renderBatchTable();
   document.getElementById("batchModal").classList.add("open");
@@ -1252,8 +1272,8 @@ function openBatch(mode) {
 function renderBatchTable() {
   const isFixed = batchMode === "fixed";
   const head = isFixed
-    ? `<tr><th>선택</th><th>사용내역</th><th>날짜(일)</th><th>금액</th><th>결제수단</th><th>카드명</th><th>출금계좌</th><th>입금계좌</th></tr>`
-    : `<tr><th>선택</th><th>사용내역</th><th>날짜(일)</th><th>금액</th><th>출금계좌</th><th>입금계좌</th></tr>`;
+    ? `<tr><th>선택</th><th>사용내역</th><th>날짜(일)</th><th style="text-align:right;">금액</th><th>결제수단</th><th>카드명</th><th>출금계좌</th><th>입금계좌</th></tr>`
+    : `<tr><th>선택</th><th>사용내역</th><th>날짜(일)</th><th style="text-align:right;">금액</th><th>출금계좌</th><th>입금계좌</th></tr>`;
   const days = Array.from({ length: 31 }, (_, i) => i + 1);
   const opt = (arr, val) => arr.map(o => `<option value="${o}" ${o === val ? "selected" : ""}>${o}</option>`).join("");
   const body = batchRows.map((r, i) => `
@@ -1290,6 +1310,12 @@ document.getElementById("addBatchRowBtn").addEventListener("click", () => {
 document.getElementById("openFixedModal").addEventListener("click", () => openBatch("fixed"));
 document.getElementById("openBankModal").addEventListener("click", () => openBatch("bank"));
 document.getElementById("closeBatchModal").addEventListener("click", () => document.getElementById("batchModal").classList.remove("open"));
+
+document.getElementById("saveDraftBtn").addEventListener("click", () => {
+  localStorage.setItem(draftKey(batchMode), JSON.stringify(batchRows));
+  toast("임시 저장했습니다.");
+});
+
 document.getElementById("saveBatchBtn").addEventListener("click", async () => {
   const items = batchRows.filter(r => r.checked && String(r.title || "").trim()).map(r => ({
     ...r, desc: r.title.trim(), group: batchMode === "fixed" ? "고정비" : "계좌이체",
@@ -1299,6 +1325,7 @@ document.getElementById("saveBatchBtn").addEventListener("click", async () => {
   try {
     const res = await fetch(`${WORKER_URL}/`, { method: "POST", headers: apiHeaders(true), body: JSON.stringify({ mode: "batch", batchType: batchMode, items }) });
     if (!res.ok) throw new Error(String(res.status));
+    localStorage.removeItem(draftKey(batchMode));
     toast(`${items.length}건 일괄 저장 완료!`);
     document.getElementById("batchModal").classList.remove("open");
   } catch (err) { toast(err.message === "401" ? "APP_KEY 인증 실패 (401)" : `${items.length}건 전송 실패 (Worker 확인 필요)`); }
