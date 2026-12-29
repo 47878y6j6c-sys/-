@@ -19,7 +19,6 @@
     --apricot-bg: #fdf4ea;
     --blue: #7c9ec3;
     --blue-bg: #edf2f7;
-    --plum: #8e82b8;
     --rose: #df8b8f;
     --rose-bg: #f9eded;
     --red: #9d2235;
@@ -36,52 +35,53 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    padding: 16px;
-    line-height: 1.4;
+    background: var(--bg); color: var(--text); padding: 16px; line-height: 1.4;
   }
   .wrap { max-width: 1440px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
-  /* Header & Filter */
+  /* Header & Range Bar */
   .top-header {
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
     gap: 10px; padding: 2px 4px 6px;
   }
   .brand { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 800; }
-  .filter-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-  .year-select {
-    background: #fff; border: 1px solid var(--border); color: var(--text);
+  .filter-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .year-select, .month-select {
     border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
   }
-  .month-chips { display: flex; flex-wrap: wrap; gap: 3px; }
-  .m-chip {
-    border: 1px solid var(--border); background: #fff; color: #66635c;
-    border-radius: 8px; padding: 4px 7px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  .year-select { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .month-select { background: var(--sage); border: 1px solid var(--sage); color: #fff; }
+
+  .range-bar-wrap {
+    display: flex; align-items: center; gap: 8px; background: #fff;
+    border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px;
   }
-  .m-chip.active { background: var(--sage); border-color: var(--sage); color: #fff; }
+  .range-track-box { position: relative; width: 170px; height: 22px; display: flex; align-items: center; }
+  .range-rail { position: absolute; left: 0; right: 0; height: 6px; border-radius: 999px; background: #e8e5de; }
+  .range-fill { position: absolute; height: 6px; border-radius: 999px; background: var(--sage); }
+  .range-track-box input[type="range"] {
+    position: absolute; inset: 0; width: 100%; background: transparent;
+    pointer-events: none; -webkit-appearance: none; appearance: none;
+  }
+  .range-track-box input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; pointer-events: auto;
+    width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid var(--sage); cursor: pointer;
+  }
+  .range-lbl { font-size: 11px; font-weight: 700; color: #55524b; white-space: nowrap; }
   .scope-summary {
     background: var(--sage-bg); border: 1px solid var(--sage-bd); color: #2f6b43;
     border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
   }
-  .month-select {
-    background: var(--sage); border: 1px solid var(--sage); color: #fff;
-    border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
-  }
 
-  /* 2안 고정 레이아웃 */
+  /* 2안 레이아웃 */
   .dash-layout { display: flex; flex-direction: column; gap: 14px; }
   .l1-top {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     gap: 14px; align-items: stretch;
   }
   .l1-left-stack {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
-    gap: 14px;
-    min-width: 0;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr; gap: 14px; min-width: 0;
   }
   .card-income { grid-column: 1; grid-row: 1; }
   .card-util { grid-column: 2; grid-row: 1; }
@@ -89,8 +89,7 @@
   .card-budget { height: 100%; }
 
   .bottom-entry-wrap {
-    display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr);
+    display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr);
     gap: 14px; align-items: stretch;
   }
   #perfSlot2, #perfSlot2 > .card, .entry-card { height: 100%; }
@@ -109,16 +108,13 @@
 
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 16px; display: flex; flex-direction: column; gap: 10px;
-    box-shadow: 0 2px 10px rgba(47,47,43,0.03);
-    min-width: 0;
+    padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
   }
   .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   .card-head-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
   .card-title { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
   .sub-title { font-size: 11.5px; color: var(--muted); }
 
-  /* Toggle */
   .toggle-btn {
     border: none; background: transparent; color: inherit; font: inherit; font-weight: inherit;
     display: inline-flex; align-items: center; gap: 5px; cursor: pointer; padding: 0;
@@ -126,7 +122,6 @@
   .caret { font-size: 10px; opacity: 0.72; transition: transform 0.15s ease; }
   .collapsed-body { display: none !important; }
 
-  /* Pills & Badges */
   .pill {
     font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
     display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
@@ -139,12 +134,11 @@
   .badge-pair {
     width: 112px; height: 26px; flex-shrink: 0; display: inline-flex; justify-content: space-between; align-items: center;
     font-size: 10.5px; font-weight: 700; padding: 0 8px; border-radius: 999px; white-space: nowrap;
-    font-variant-numeric: tabular-nums;
   }
   .badge-pair.lack { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
   .badge-pair.done { justify-content: center; background: var(--sage-bg); color: #2f6b43; border: 1px solid var(--sage-bd); }
 
-  /* Income Allocation */
+  /* Income */
   .stack-wrap { position: relative; padding-top: 24px; padding-bottom: 22px; }
   .stack-bar { height: 50px; border-radius: 12px; overflow: hidden; display: flex; background: #f0eee9; position: relative; }
   .stack-seg {
@@ -156,14 +150,8 @@
   .seg-spend { background: #eeb7b9; }
   .seg-over { background: #fae4e5; color: var(--red); border-left: 1px dashed var(--red); }
   .income-line { position: absolute; top: 18px; bottom: 16px; border-left: 2px dashed var(--red); z-index: 2; }
-  .income-line-top {
-    position: absolute; top: 1px; font-size: 10.5px; font-weight: 700; color: var(--red);
-    transform: translateX(-50%); white-space: nowrap;
-  }
-  .income-line-bot {
-    position: absolute; bottom: 1px; font-size: 10.5px; font-weight: 600; color: #5f5c54;
-    transform: translateX(-50%); white-space: nowrap;
-  }
+  .income-line-top { position: absolute; top: 1px; font-size: 10.5px; font-weight: 700; color: var(--red); transform: translateX(-50%); white-space: nowrap; }
+  .income-line-bot { position: absolute; bottom: 1px; font-size: 10.5px; font-weight: 600; color: #5f5c54; transform: translateX(-50%); white-space: nowrap; }
   .legend-row { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 11px; color: #66635c; align-items: center; }
   .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
   .dash-sample { display: inline-block; width: 14px; border-top: 2px dashed var(--red); vertical-align: middle; margin-right: 4px; }
@@ -179,121 +167,85 @@
   .diff-box.surplus { background: var(--sage-bg); border: 1.5px solid var(--sage-bd); color: #2f6b43; }
 
   /* Budget & Subcategory */
-  .sub-box {
-    border-radius: 14px; padding: 12px 14px; border: 1px solid var(--border);
-    display: flex; flex-direction: column; gap: 10px;
-  }
+  .sub-box { border-radius: 14px; padding: 12px 14px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
   .sub-box.living { background: #f2f7f3; }
   .sub-box.subcat { background: #faf9f6; flex: 1; }
-  .sub-box-head {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 13px; font-weight: 800; color: #22221e;
-    border-bottom: 1px solid rgba(0,0,0,0.07); padding-bottom: 6px;
-  }
-  .bar-row { display: flex; align-items: center; gap: 10px; }
-  .bar-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-  .bar-label-line { display: flex; justify-content: space-between; font-size: 12px; gap: 6px; }
+  .sub-box-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800; color: #22221e; border-bottom: 1px solid rgba(0,0,0,0.07); padding-bottom: 6px; }
   .bar-name { width: 76px; flex-shrink: 0; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .amt-spent { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
-  .amt-target { color: var(--prev-text); font-weight: 600; font-variant-numeric: tabular-nums; }
   .track { height: 7px; border-radius: 999px; background: #e8e5de; overflow: hidden; }
   .fill { height: 100%; border-radius: 999px; }
 
-  /* 생활비/외출비/합계: 소분류와 동일한 막대 두께(22px) + 예산 기준바(회색) + 사용바(accent) */
-  .budget-item { display: flex; flex-direction: column; gap: 4px; }
-  .budget-bar-line { display: flex; align-items: center; gap: 10px; }
-  .budget-seg-track {
+  .budget-bar-line, .subcat-bar-line { display: flex; align-items: center; gap: 10px; }
+  .budget-seg-track, .subcat-track-wrap {
     position: relative; flex: 1; min-width: 0; height: 22px; background: #ece9e2; border-radius: 8px;
     overflow: hidden; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px;
   }
-  .budget-ref-bar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--prev-bar); z-index: 1; }
-  .budget-seg-base { position: absolute; left: 0; top: 3px; bottom: 3px; border-radius: 5px; background: var(--bar-accent); z-index: 2; }
-  .budget-ref-inside {
-    position: relative; z-index: 3; font-size: 10.5px; font-weight: 700; color: var(--prev-text);
-    text-shadow: 0 0 3px rgba(255,255,255,0.92); white-space: nowrap; font-variant-numeric: tabular-nums;
-  }
-
-  /* 소분류별 사용금액 */
-  .subcat-legend { font-size: 10.5px; color: var(--muted); }
-  .subcat-badge {
-    width: 112px; height: 26px; flex-shrink: 0;
-    display: inline-flex; align-items: center; justify-content: center;
-    border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
-  .subcat-badge.over { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
-  .subcat-badge.save { background: var(--sage-bg); color: #2f6b43; border: 1px solid var(--sage-bd); }
-  .subcat-badge.same { background: #f3f2ee; color: #75726a; border: 1px solid #e3e0d8; }
-
-  .subcat-item { display: flex; flex-direction: column; gap: 4px; }
-  .subcat-bar-line { display: flex; align-items: center; gap: 10px; }
-  .subcat-track-wrap {
-    position: relative; flex: 1; min-width: 0; height: 22px; background: #ece9e2; border-radius: 8px; overflow: hidden;
-    display: flex; align-items: center; justify-content: flex-end; padding: 0 8px;
-  }
-  .subcat-prev-bar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--prev-bar); z-index: 1; }
-  .subcat-cur-bar { position: absolute; left: 0; top: 3px; bottom: 3px; border-radius: 5px; background: var(--bar-accent); z-index: 2; }
+  .budget-ref-bar, .subcat-prev-bar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--prev-bar); z-index: 1; }
+  .budget-seg-base, .subcat-cur-bar { position: absolute; left: 0; top: 3px; bottom: 3px; border-radius: 5px; background: var(--bar-accent); z-index: 2; }
   .subcat-prev-line { position: absolute; top: 0; bottom: 0; border-left: 1.5px dashed #4a4842; z-index: 4; }
   .subcat-cur-inside {
     position: relative; z-index: 5; margin-left: auto; font-size: 10.5px; font-weight: 800; color: #22221e;
     text-shadow: 0 0 3px rgba(255,255,255,0.92); white-space: nowrap; font-variant-numeric: tabular-nums;
   }
 
+  /* 아이폰 예산대비 막대 좌측 확장 */
+  @media (max-width: 720px) {
+    .bar-name { width: 56px; font-size: 11.5px; }
+    .budget-bar-line, .subcat-bar-line { gap: 6px; }
+    .subcat-badge, .badge-pair { width: 98px; font-size: 10px; padding: 0 6px; }
+  }
+
+  .subcat-badge {
+    width: 112px; height: 26px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .subcat-badge.over { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+  .subcat-badge.save { background: var(--sage-bg); color: #2f6b43; border: 1px solid var(--sage-bd); }
+  .subcat-badge.same { background: #f3f2ee; color: #75726a; border: 1px solid #e3e0d8; }
+
   /* Utilities */
   .util-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .util-mini {
-    border-radius: 12px; padding: 9px; border: 1.5px solid var(--border);
-    display: flex; flex-direction: column; gap: 3px; cursor: pointer;
-    text-align: left; transition: opacity 0.15s, transform 0.1s, border-color 0.15s; min-width: 0;
-  }
-  .util-mini:hover { transform: translateY(-1px); }
+  .util-mini { border-radius: 12px; padding: 9px; border: 1.5px solid var(--border); display: flex; flex-direction: column; gap: 3px; cursor: pointer; text-align: left; min-width: 0; }
   .util-mini.m { background: var(--apricot-bg); }
   .util-mini.e { background: var(--blue-bg); }
   .util-mini.g { background: var(--rose-bg); }
   .util-mini.dim { opacity: 0.42; }
-  .util-mini.selected { border-color: #2f2f2b; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .util-mini.selected { border-color: #2f2f2b; }
   .util-name { font-size: 11px; font-weight: 700; color: #55524b; white-space: nowrap; }
-  .util-val { font-size: 14.5px; font-weight: 800; color: var(--text); }
+  .util-val { font-size: 14.5px; font-weight: 800; }
   .util-delta { font-size: 10.5px; color: #66635c; display: flex; flex-direction: column; gap: 1px; }
   .up { color: var(--red); font-weight: 700; }
   .down { color: #2f6b43; font-weight: 700; }
   .chart-box { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 135px; }
   .chart-box svg { width: 100%; height: 145px; overflow: visible; }
 
-  /* Year-end Tax */
+  /* Tax */
   .tax-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .owner-box { border-radius: 14px; padding: 12px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .owner-box.miso { background: #fcf3ec; }
   .owner-box.kisang { background: #f0f4f8; }
-  .owner-head {
-    display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
-    border-bottom: 1px solid rgba(0,0,0,0.07); padding-bottom: 6px;
-  }
-  .owner-name { font-size: 13.5px; font-weight: 800; color: #1f1f1b; }
-  .tax-line { display: flex; justify-content: space-between; font-size: 11.5px; gap: 6px; }
-  .tax-need-list { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; padding-top: 4px; border-top: 1px dashed rgba(0,0,0,0.08); }
-  .tax-need-row { display: flex; justify-content: space-between; gap: 6px; }
-  .tax-extra-sub { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .owner-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid rgba(0,0,0,0.07); padding-bottom: 6px; }
+  .owner-name { font-size: 13.5px; font-weight: 800; }
+  .tax-line, .tax-need-row { display: flex; justify-content: space-between; font-size: 11.5px; gap: 6px; }
+  .tax-need-list { display: flex; flex-direction: column; gap: 3px; padding-top: 4px; border-top: 1px dashed rgba(0,0,0,0.08); }
+  .tax-note { font-size: 10.5px; color: var(--muted); }
 
   /* Accounts */
-  .acct-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+  .acct-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
   @media (max-width: 960px) { .acct-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 640px) { .acct-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .acct-col {
-    border-radius: 14px; padding: 11px; border: 1px solid var(--border);
-    display: flex; flex-direction: column; gap: 5px; min-height: 150px; min-width: 0;
-  }
+  .acct-col { border-radius: 14px; padding: 11px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 5px; min-height: 150px; min-width: 0; }
   .acct-col.c1 { background: #f0f5f9; }
   .acct-col.c2 { background: #edf6f3; }
   .acct-col.c3 { background: #f3eff8; }
   .acct-col.c4 { background: #f1f6ef; }
   .acct-col.c5 { background: #f5f4f0; }
-  .acct-head { font-size: 12.5px; font-weight: 800; display: flex; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.07); padding-bottom: 5px; }
+  .acct-head { font-size: 12.5px; font-weight: 800; border-bottom: 1px solid rgba(0,0,0,0.07); padding-bottom: 5px; }
   .acct-item { display: flex; justify-content: space-between; font-size: 11.5px; gap: 6px; }
   .acct-total { margin-top: auto; padding-top: 5px; border-top: 1px solid rgba(0,0,0,0.08); display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; }
 
-  /* Entry Form */
-  .entry-card { display: grid; grid-template-columns: 144px minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  /* Entry & Recent 10 */
+  .entry-card { display: grid; grid-template-columns: 156px minmax(0, 1fr); gap: 14px; align-items: stretch; }
   .entry-tabs { display: flex; flex-direction: column; gap: 7px; }
   @media (max-width: 1024px) {
     .entry-card { grid-template-columns: minmax(0, 1fr); }
@@ -301,49 +253,24 @@
     .tab-btn, .batch-btn { flex: 1; min-width: 84px; }
     .tab-divider { display: none; }
   }
-  .tab-btn {
+  .tab-btn, .batch-btn {
     border: 1px solid var(--border); background: #faf9f6; border-radius: 10px;
-    padding: 9px 8px; font-size: 12.5px; font-weight: 700; color: #5f5c54; cursor: pointer; text-align: center;
+    padding: 9px 8px; font-size: 12px; font-weight: 700; color: #5f5c54; cursor: pointer; text-align: center;
   }
-  .tab-btn.active[data-tab="수입"] { background: #dfeee3; border-color: #b7d6be; color: #2b5c3b; }
-  .tab-btn.active[data-tab="지출"] { background: #f7e1e2; border-color: #e7c0c2; color: #8c2d38; }
-  .tab-btn.active[data-tab="계좌이체"] { background: #e2ebf4; border-color: #c2d4e6; color: #2f5278; }
-  .tab-divider { height: 1px; background: var(--border); margin: 2px 0; }
-  .batch-btn {
-    border: 1px solid var(--amber-bd); background: var(--amber-bg); color: #7a4e12;
-    border-radius: 10px; padding: 9px 6px; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center;
-  }
+  .batch-btn { border-color: var(--amber-bd); background: var(--amber-bg); color: #7a4e12; }
   .batch-btn.bank { border-color: #c9d6e4; background: var(--blue-bg); color: #365678; }
+  .tab-divider { height: 1px; background: var(--border); margin: 2px 0; }
 
-  .entry-form { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
-  @media (max-width: 720px) { .form-grid { grid-template-columns: minmax(0, 1fr); } }
-  .field { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; align-items: center; min-width: 0; }
-  .field label { font-size: 12px; font-weight: 600; color: #5f5c54; white-space: nowrap; }
-  .field input, .field select {
-    width: 100%; min-width: 0; height: 34px; border: 1px solid #dbd7cf; border-radius: 9px;
-    padding: 0 8px; font-size: 12.5px; background: #fff; color: var(--text);
-  }
-  .note-check-row { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-width: 0; }
-  @media (max-width: 720px) { .note-check-row { grid-template-columns: minmax(0, 1fr); } }
-  .note-check-row label.lbl { font-size: 12px; font-weight: 600; color: #5f5c54; }
-  .note-check-row input[type="text"] { width: 100%; min-width: 0; height: 34px; border: 1px solid #dbd7cf; border-radius: 9px; padding: 0 10px; font-size: 13px; }
-  .checks { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; font-weight: 600; }
-  .checks label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
-  .submit-btn {
-    margin-top: auto; height: 38px; border: none; border-radius: 10px;
-    background: var(--sage); color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer;
-  }
-  .draft-btn {
-    height: 38px; border: 1px solid var(--amber-bd); border-radius: 10px;
-    background: var(--amber-bg); color: #7a4e12; font-size: 13px; font-weight: 700; cursor: pointer; padding: 0 14px;
-  }
-  .reset-draft-btn {
-    height: 38px; border: 1px solid var(--border); border-radius: 10px;
-    background: #faf9f6; color: #66635c; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 0 12px;
-  }
+  .recent-box { border: 1px solid var(--border); border-radius: 12px; background: #faf9f6; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .recent-head { font-size: 12px; font-weight: 800; display: flex; justify-content: space-between; }
+  .recent-list { max-height: 170px; overflow: auto; display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; }
+  .recent-row { display: grid; grid-template-columns: 82px 52px minmax(0, 1fr) 88px; gap: 8px; padding: 4px 6px; background: #fff; border-radius: 7px; border: 1px solid #efece6; }
 
-  /* Modal */
+  .submit-btn { height: 38px; border: none; border-radius: 10px; background: var(--sage); color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .draft-btn { height: 38px; border: 1px solid var(--amber-bd); border-radius: 10px; background: var(--amber-bg); color: #7a4e12; font-size: 13px; font-weight: 700; cursor: pointer; padding: 0 14px; }
+  .reset-draft-btn { height: 38px; border: 1px solid var(--border); border-radius: 10px; background: #faf9f6; color: #66635c; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 0 12px; }
+
+  /* Popups */
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(30,30,26,0.42);
     display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
@@ -354,27 +281,26 @@
     border-radius: 18px; border: 1px solid var(--border); padding: 20px;
     display: flex; flex-direction: column; gap: 14px; overflow: hidden;
   }
+  .modal.narrow { max-width: 680px; }
   .modal-head { display: flex; justify-content: space-between; align-items: center; }
   .modal-title { font-size: 17px; font-weight: 800; }
-  .modal-close {
-    border: 1px solid var(--border); background: #faf9f6; border-radius: 8px;
-    padding: 5px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer;
-  }
+  .modal-close { border: 1px solid var(--border); background: #faf9f6; border-radius: 8px; padding: 5px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+  @media (max-width: 720px) { .form-grid { grid-template-columns: minmax(0, 1fr); } }
+  .field { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; align-items: center; min-width: 0; }
+  .field label { font-size: 12px; font-weight: 600; color: #5f5c54; white-space: nowrap; }
+  .field input, .field select { width: 100%; height: 34px; border: 1px solid #dbd7cf; border-radius: 9px; padding: 0 8px; font-size: 12.5px; background: #fff; }
+  .note-check-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+  .checks { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; font-weight: 600; }
+  .checks label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+
   .table-scroll { overflow: auto; border: 1px solid var(--border); border-radius: 12px; }
   table.batch-tbl { width: 100%; border-collapse: collapse; min-width: 1060px; font-size: 12.5px; }
-  .batch-tbl th {
-    background: #f5f3ee; text-align: left; padding: 9px 8px; font-weight: 700;
-    border-bottom: 1px solid var(--border); white-space: nowrap;
-  }
+  .batch-tbl th { background: #f5f3ee; text-align: left; padding: 9px 8px; font-weight: 700; border-bottom: 1px solid var(--border); }
   .batch-tbl td { padding: 6px 8px; border-bottom: 1px solid #efece6; }
-  .batch-tbl input, .batch-tbl select {
-    width: 100%; height: 30px; border: 1px solid #dbd7cf; border-radius: 7px; padding: 0 6px; font-size: 12px;
-  }
+  .batch-tbl input, .batch-tbl select { width: 100%; height: 30px; border: 1px solid #dbd7cf; border-radius: 7px; padding: 0 6px; font-size: 12px; }
   .batch-tbl input[data-k="amount"] { text-align: right; font-variant-numeric: tabular-nums; }
-  .add-row-btn {
-    border: 1px dashed #bdb8ae; background: #faf9f6; color: #55524b;
-    border-radius: 10px; padding: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
-  }
+  .add-row-btn { border: 1px dashed #bdb8ae; background: #faf9f6; color: #55524b; border-radius: 10px; padding: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
   .modal-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
   .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .toast {
@@ -391,7 +317,16 @@
     <div class="brand">🌱 일상 가계부</div>
     <div class="filter-bar">
       <select id="yearSelect" class="year-select"></select>
-      <div id="monthChips" class="month-chips"></div>
+      <div class="range-bar-wrap">
+        <span class="range-lbl" id="rangeStartLbl">1월</span>
+        <div class="range-track-box">
+          <div class="range-rail"></div>
+          <div class="range-fill" id="rangeFill"></div>
+          <input type="range" id="rangeStart" min="1" max="12" value="12" />
+          <input type="range" id="rangeEnd" min="1" max="12" value="12" />
+        </div>
+        <span class="range-lbl" id="rangeEndLbl">12월</span>
+      </div>
       <span id="scopeSummary" class="scope-summary"></span>
       <select id="monthSelect" class="month-select" title="현재 기준 월 선택"></select>
     </div>
@@ -403,7 +338,7 @@
         <section class="card card-income" id="incomeCard">
           <div class="card-head">
             <div class="card-title">
-              <button type="button" class="toggle-btn" data-toggle="incomeBody"><span class="caret">▾</span>수입 대비 배분</button>
+              <button type="button" class="toggle-btn" data-toggle="incomeBody"><span class="caret">▾</span>수입 대비 사용액</button>
             </div>
             <div class="card-head-right">
               <span class="pill pill-green" id="incomeScopeBadge"></span>
@@ -461,7 +396,7 @@
           <div class="sub-box living">
             <div class="sub-box-head">
               <button type="button" class="toggle-btn" data-toggle="livingBudgetList"><span class="caret">▾</span>생활비 · 외출비</button>
-              <span class="sub-title">예산 기준바 · 당월 사용바</span>
+              <span class="sub-title">기준바 · 사용바</span>
             </div>
             <div id="livingBudgetList" style="display:flex;flex-direction:column;gap:10px;"></div>
           </div>
@@ -504,70 +439,86 @@
       </div>
       <section class="card entry-card">
         <div class="entry-tabs">
-          <button class="tab-btn active" data-tab="수입">수입</button>
-          <button class="tab-btn" data-tab="지출">지출</button>
-          <button class="tab-btn" data-tab="계좌이체">계좌이체</button>
+          <button type="button" class="tab-btn" data-open-entry="수입">수입 팝업</button>
+          <button type="button" class="tab-btn" data-open-entry="지출">지출 팝업</button>
+          <button type="button" class="tab-btn" data-open-entry="계좌이체">계좌이체 팝업</button>
           <div class="tab-divider"></div>
-          <button class="batch-btn" id="openFixedModal">고정비 일괄등록</button>
-          <button class="batch-btn bank" id="openBankModal">통장정리 일괄등록</button>
+          <button type="button" class="batch-btn" id="openFixedModal">고정비 일괄등록</button>
+          <button type="button" class="batch-btn bank" id="openBankModal">통장정리 일괄등록</button>
         </div>
 
-        <form class="entry-form" id="entryForm">
-          <div class="form-grid">
-            <div class="field"><label>날짜</label><input type="date" id="fDate" required /></div>
-            <div class="field">
-              <label>사용자</label>
-              <select id="fUser"><option value="공동">공동</option><option value="미소">미소</option><option value="기상">기상</option></select>
-            </div>
-            <div class="field"><label>사용내역</label><input type="text" id="fTitle" placeholder="예: 세계로마트, 급여" required /></div>
-            <div class="field"><label>금액</label><input type="number" id="fAmount" min="0" value="0" required /></div>
-            <div class="field">
-              <label>대분류</label>
-              <select id="fMainCat">
-                <option value="">선택 안 함</option>
-                <option value="생활비">생활비</option>
-                <option value="외출비">외출비</option>
-                <option value="고정비">고정비</option>
-                <option value="예비비">예비비</option>
-                <option value="수입">수입</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>분류</label>
-              <select id="fSubCat">
-                <option value="">선택 안 함</option>
-                <option value="식비/생필품">식비/생필품</option>
-                <option value="외식/배달">외식/배달</option>
-                <option value="병원/약국">병원/약국</option>
-                <option value="카페/간식">카페/간식</option>
-                <option value="미용실">미용실</option>
-                <option value="주차비">주차비</option>
-                <option value="입장료">입장료</option>
-                <option value="고정비">고정비</option>
-                <option value="기타">기타</option>
-              </select>
-            </div>
-            <div class="field"><label>출금계좌</label><select id="fFromAcct"></select></div>
-            <div class="field"><label>입금계좌</label><select id="fToAcct"></select></div>
+        <div class="recent-box">
+          <div class="recent-head">
+            <span>최근 입출금 내역 (최대 10건)</span>
+            <span class="sub-title">수입·지출·계좌이체 버튼으로 입력</span>
           </div>
-
-          <div class="note-check-row">
-            <label class="lbl">비고</label>
-            <input type="text" id="fNote" placeholder="메모 입력" />
-            <div class="checks">
-              <label><input type="checkbox" id="fFixed" /> 고정비</label>
-              <label><input type="checkbox" id="fCashReceipt" /> 현금영수증</label>
-              <label><input type="checkbox" id="fMarket" /> 전통시장</label>
-            </div>
-          </div>
-
-          <button type="submit" class="submit-btn">노션에 저장</button>
-        </form>
+          <div class="recent-list" id="recentTxList"></div>
+        </div>
       </section>
     </div>
   </main>
 </div>
 
+<!-- 수입/지출/계좌이체 팝업 -->
+<div class="modal-backdrop" id="entryModal">
+  <div class="modal narrow">
+    <div class="modal-head">
+      <div class="modal-title" id="entryModalTitle">지출 등록</div>
+      <button class="modal-close" id="closeEntryModal">닫기</button>
+    </div>
+    <form class="entry-form" id="entryForm" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="form-grid">
+        <div class="field"><label>날짜</label><input type="date" id="fDate" required /></div>
+        <div class="field">
+          <label>사용자</label>
+          <select id="fUser"><option value="공동">공동</option><option value="미소">미소</option><option value="기상">기상</option></select>
+        </div>
+        <div class="field"><label>사용내역</label><input type="text" id="fTitle" placeholder="예: 세계로마트, 급여" required /></div>
+        <div class="field"><label>금액</label><input type="number" id="fAmount" min="0" value="0" required /></div>
+        <div class="field">
+          <label>대분류</label>
+          <select id="fMainCat">
+            <option value="">선택 안 함</option>
+            <option value="생활비">생활비</option>
+            <option value="외출비">외출비</option>
+            <option value="고정비">고정비</option>
+            <option value="예비비">예비비</option>
+            <option value="수입">수입</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>분류</label>
+          <select id="fSubCat">
+            <option value="">선택 안 함</option>
+            <option value="식비/생필품">식비/생필품</option>
+            <option value="외식/배달">외식/배달</option>
+            <option value="병원/약국">병원/약국</option>
+            <option value="카페/간식">카페/간식</option>
+            <option value="미용실">미용실</option>
+            <option value="주차비">주차비</option>
+            <option value="입장료">입장료</option>
+            <option value="고정비">고정비</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+        <div class="field"><label>출금계좌</label><select id="fFromAcct"></select></div>
+        <div class="field"><label>입금계좌</label><select id="fToAcct"></select></div>
+      </div>
+      <div class="note-check-row">
+        <label class="lbl">비고</label>
+        <input type="text" id="fNote" placeholder="메모 입력" style="height:34px;border:1px solid #dbd7cf;border-radius:9px;padding:0 10px;" />
+        <div class="checks">
+          <label><input type="checkbox" id="fFixed" /> 고정비</label>
+          <label><input type="checkbox" id="fCashReceipt" /> 현금영수증</label>
+          <label><input type="checkbox" id="fMarket" /> 전통시장</label>
+        </div>
+      </div>
+      <button type="submit" class="submit-btn">노션에 저장</button>
+    </form>
+  </div>
+</div>
+
+<!-- 일괄등록 모달 -->
 <div class="modal-backdrop" id="batchModal">
   <div class="modal">
     <div class="modal-head">
@@ -575,16 +526,14 @@
       <button class="modal-close" id="closeBatchModal">닫기</button>
     </div>
     <div class="sub-title" id="batchMonthNotice"></div>
-    <div class="table-scroll">
-      <table class="batch-tbl" id="batchTable"></table>
-    </div>
+    <div class="table-scroll"><table class="batch-tbl" id="batchTable"></table></div>
     <button class="add-row-btn" id="addBatchRowBtn">+ 항목 추가</button>
     <div class="modal-foot">
       <strong id="batchSummary">선택 0건 · 합계 ₩0</strong>
       <div class="modal-actions">
         <button type="button" class="reset-draft-btn" id="resetDraftBtn">임시 저장 초기화</button>
         <button type="button" class="draft-btn" id="saveDraftBtn">임시 저장</button>
-        <button type="button" class="submit-btn" style="padding:0 18px;margin-top:0;" id="saveBatchBtn">선택 항목 일괄 저장</button>
+        <button type="button" class="submit-btn" style="padding:0 18px;" id="saveBatchBtn">선택 항목 일괄 저장</button>
       </div>
     </div>
   </div>
@@ -613,11 +562,9 @@ const TAX_EXTRA = {
   childOwner: "미소",
   childCount: 1,
   eduLimit: 3000000,
-  uniformLimit: 500000,
-  fieldTripLimit: 300000,
   owners: {
-    미소: { eduSpent: 0, uniformSpent: 0, fieldTripSpent: 0, medSelf: 0, medChild: 0, donation: 0, insurance: 0 },
-    기상: { eduSpent: 0, uniformSpent: 0, fieldTripSpent: 0, medSelf: 0, medChild: 0, donation: 0, insurance: 0 }
+    미소: { eduSpent: 0, medSelf: 0, medChild: 0, estDecidedTax: 0, estPaidTax: 0 },
+    기상: { eduSpent: 0, medSelf: 0, medChild: 0, estDecidedTax: 0, estPaidTax: 0 }
   }
 };
 
@@ -660,7 +607,7 @@ const SAMPLE = {
     { group: "생활비", cls: "c4", items: [["토스 생활비", 641433],["토스 생활비 비상금", 100]] },
     { group: "현금", cls: "c5", items: [["현금", 0]] }
   ],
-  fixedTemplates: [
+  fixedTemplates: SAMPLE_FIXED = [
     { title: "아파트 관리비", day: 25, amount: 284500, user: "공동", mainCat: "고정비", subCat: "고정비", pay: "계좌이체", card: "선택 안 함", from: "토스 생활비", to: "선택 안 함" },
     { title: "통신비(미소)", day: 15, amount: 68500, user: "미소", mainCat: "고정비", subCat: "고정비", pay: "신용카드", card: "롯데_365", from: "선택 안 함", to: "선택 안 함" },
     { title: "통신비(기상)", day: 15, amount: 54000, user: "기상", mainCat: "고정비", subCat: "고정비", pay: "신용카드", card: "롯데_365", from: "선택 안 함", to: "선택 안 함" },
@@ -676,16 +623,18 @@ const SAMPLE = {
 const now = new Date();
 const curYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
-let currentTab = "수입";
+let currentTab = "지출";
 let batchMode = "fixed";
 let batchRows = [];
 let baseYm = curYM;
 let selectedYear = String(now.getFullYear());
-let selectedMonths = [now.getMonth() + 1];
+let rangeStart = now.getMonth() + 1;
+let rangeEnd = now.getMonth() + 1;
 let currentState = SAMPLE;
 let rangeData = null;
 let selectedUtilKey = null;
 const collapsedMap = {};
+const recentLogs = JSON.parse(localStorage.getItem("ledger_recent_10") || "[]");
 
 const CARD_ORDER = { "신용카드": 0, "체크카드": 1, "이음카드": 2 };
 const inferCardType = (name) => {
@@ -694,7 +643,6 @@ const inferCardType = (name) => {
   if (s.includes("체크")) return "체크카드";
   return "신용카드";
 };
-
 const draftKey = (mode) => `ledger_batch_draft_${mode}`;
 const draftInitFlag = "ledger_fixed_draft_seeded_v1";
 if (!localStorage.getItem(draftInitFlag) && !localStorage.getItem(draftKey("fixed"))) {
@@ -702,252 +650,132 @@ if (!localStorage.getItem(draftInitFlag) && !localStorage.getItem(draftKey("fixe
   localStorage.setItem(draftInitFlag, "1");
 }
 
-const num = (v, fallback = 0) => {
-  if (typeof v === "number") return Number.isFinite(v) ? v : fallback;
-  if (typeof v === "string") {
-    const cleaned = Number(v.replace(/[^0-9.-]/g, ""));
-    return Number.isFinite(cleaned) ? cleaned : fallback;
-  }
-  return fallback;
-};
-const pad12 = (arr, fallbackArr) => {
-  if (!Array.isArray(arr) || !arr.length) return [...fallbackArr];
-  const out = arr.slice(0, 12).map(v => num(v, 0));
-  while (out.length < 12) out.push(0);
-  return out;
-};
-const won = n => {
-  const v = num(n, 0);
-  return (v < 0 ? "-₩" : "₩") + Math.abs(Math.round(v)).toLocaleString("ko-KR");
-};
-const pctOf = (part, total) => (total > 0 ? Math.round((num(part, 0) / total) * 100) : 0);
-const toast = msg => {
-  const el = document.getElementById("toast");
-  el.textContent = msg; el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 2200);
-};
-function apiHeaders(isJson = false) {
-  const h = {};
-  if (isJson) h["Content-Type"] = "application/json";
-  if (APP_KEY) h["X-App-Key"] = APP_KEY;
-  return h;
+const num = (v, fallback = 0) => (typeof v === "number" ? (Number.isFinite(v) ? v : fallback) : (Number(String(v || "").replace(/[^0-9.-]/g, "")) || fallback));
+const won = n => (num(n, 0) < 0 ? "-₩" : "₩") + Math.abs(Math.round(num(n, 0))).toLocaleString("ko-KR");
+const pctOf = (p, t) => (t > 0 ? Math.round((num(p, 0) / t) * 100) : 0);
+const toast = msg => { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 2200); };
+const apiHeaders = (isJson = false) => ({ ...(isJson ? { "Content-Type": "application/json" } : {}), ...(APP_KEY ? { "X-App-Key": APP_KEY } : {}) });
+const prevYmOf = (ym) => { const [y, m] = String(ym).split("-").map(Number); const dt = new Date(y, (m || 1) - 2, 1); return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`; };
+
+function updateRangeBarUI() {
+  const s = Math.min(rangeStart, rangeEnd), e = Math.max(rangeStart, rangeEnd);
+  document.getElementById("rangeStartLbl").textContent = `${s}월`;
+  document.getElementById("rangeEndLbl").textContent = `${e}월`;
+  const left = ((s - 1) / 11) * 100;
+  const width = ((e - s) / 11) * 100;
+  const fill = document.getElementById("rangeFill");
+  fill.style.left = `${left}%`;
+  fill.style.width = `${width}%`;
+  const label = s === 1 && e === 12 ? `${selectedYear}년 전체` : (s === e ? `${s}월 합산` : `${s}~${e}월 합산`);
+  document.getElementById("scopeSummary").textContent = label;
+  document.getElementById("incomeScopeBadge").textContent = label;
+  document.getElementById("budgetScopeBadge").textContent = label;
 }
-function prevYmOf(ym) {
-  const [y, m] = String(ym).split("-").map(Number);
-  const dt = new Date(y, (m || 1) - 2, 1);
-  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
-}
-function getScopeLabel() {
-  const sorted = [...selectedMonths].sort((a, b) => a - b);
-  if (sorted.length === 12) return `${selectedYear}년 전체`;
-  return `${sorted.join("·")}월 합산`;
-}
+
 function applyToggleStates() {
   document.querySelectorAll(".toggle-btn[data-toggle]").forEach(btn => {
-    const targetId = btn.dataset.toggle;
-    const el = document.getElementById(targetId);
-    const collapsed = !!collapsedMap[targetId];
+    const el = document.getElementById(btn.dataset.toggle);
+    const collapsed = !!collapsedMap[btn.dataset.toggle];
     if (el) el.classList.toggle("collapsed-body", collapsed);
     const caret = btn.querySelector(".caret");
     if (caret) caret.style.transform = collapsed ? "rotate(-90deg)" : "rotate(0deg)";
   });
 }
-function renderFilterUI() {
-  document.getElementById("yearSelect").innerHTML = ["2026", "2027", "2028"]
-    .map(y => `<option value="${y}" ${y === selectedYear ? "selected" : ""}>${y}년</option>`).join("");
-  document.getElementById("monthChips").innerHTML = Array.from({ length: 12 }, (_, i) => i + 1)
-    .map(m => `<button type="button" class="m-chip ${selectedMonths.includes(m) ? "active" : ""}" data-m="${m}">${m}월</button>`).join("");
-  const label = getScopeLabel();
-  document.getElementById("scopeSummary").textContent = label;
-  document.getElementById("incomeScopeBadge").textContent = label;
-  document.getElementById("budgetScopeBadge").textContent = label;
-  const baseLabel = `현재 기준 (${baseYm})`;
-  document.getElementById("utilScopeBadge").textContent = baseLabel;
-  document.getElementById("cardScopeBadge").textContent = baseLabel;
-  document.getElementById("taxScopeBadge").textContent = baseLabel;
-}
-function mapWorkerToState(json) {
-  const dash = json?.dashboard || {};
-  const accList = Array.isArray(json?.accounts) ? json.accounts : [];
-  const u = dash.utilities && typeof dash.utilities === "object" ? dash.utilities : {};
-  const groups = [
-    { group: "목돈", cls: "c1", items: [] },
-    { group: "청약", cls: "c2", items: [] },
-    { group: "예비비", cls: "c3", items: [] },
-    { group: "생활비", cls: "c4", items: [] },
-    { group: "현금", cls: "c5", items: [] }
-  ];
-  const gMap = Object.fromEntries(groups.map(g => [g.group, g]));
-  for (const a of accList) {
-    const key = gMap[a.summaryGroup] ? a.summaryGroup : "현금";
-    gMap[key].items.push([a.name, num(a.balance, 0)]);
-  }
-  const usage = dash.annualCardUsage || {};
-  const limits = dash.taxLimits || {};
-  const owners = ["미소", "기상"].map(owner => {
-    const ou = usage[owner] || {};
-    const ol = limits[owner] || {};
-    return {
-      owner,
-      threshold25: Math.max(1, num(ol.threshold25, owner === "미소" ? 7047168 : 5000000)),
-      limit: 3000000,
-      credit: num(ou["신용카드"], 0),
-      debit: num(ou["체크카드"], 0) + num(ou["이음카드"], 0),
-      cashReceipt: 0, market: 0, transit: 0, culture: 0
-    };
-  });
-  const rawCards = Array.isArray(dash.cardPerf) && dash.cardPerf.length
-    ? dash.cardPerf.map(c => ({
-        name: String(c?.cardName || ""),
-        type: String(c?.cardType || inferCardType(c?.cardName)),
-        spent: num(c?.spent, 0),
-        target: num(c?.target, 0)
-      }))
-    : SAMPLE.cards;
-  rawCards.sort((a, b) => (CARD_ORDER[a.type] ?? 9) - (CARD_ORDER[b.type] ?? 9));
 
-  return {
-    month: dash.ym || baseYm,
-    income: num(dash.monthIncome, 0), fixed: num(dash.monthFixed, 0),
-    save: num(dash.monthSaveInvest, 0), spend: num(dash.monthExpense, 0),
-    livingBudget: num(dash.living?.allocated, SAMPLE.livingBudget),
-    livingSpent: num(dash.living?.spent, 0),
-    outingBudget: num(dash.outing?.allocated, SAMPLE.outingBudget),
-    outingSpent: num(dash.outing?.spent, 0),
-    subcats: Array.isArray(dash.subcats) && dash.subcats.length
-      ? dash.subcats.map(s => ({ name: String(s?.name || "기타"), amount: num(s?.amount, 0), prev: num(s?.prev, 0) }))
-      : SAMPLE.subcats,
-    utilities: {
-      labels: Array.isArray(u.labels) && u.labels.length === 12 ? u.labels : SAMPLE.utilities.labels,
-      mgmt: pad12(u.mgmt, SAMPLE.utilities.mgmt),
-      elec: pad12(u.elec, SAMPLE.utilities.elec),
-      gas:  pad12(u.gas,  SAMPLE.utilities.gas),
-      lastYear: { mgmt: num(u.lastYear?.mgmt, 0), elec: num(u.lastYear?.elec, 0), gas: num(u.lastYear?.gas, 0) }
-    },
-    cards: rawCards,
-    tax: owners,
-    accounts: groups.some(g => g.items.length) ? groups : SAMPLE.accounts,
-    fixedTemplates: SAMPLE.fixedTemplates,
-    bankTemplates: SAMPLE.bankTemplates
-  };
+function renderRecentLogs() {
+  const sorted = [...recentLogs].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 10);
+  document.getElementById("recentTxList").innerHTML = sorted.length
+    ? sorted.map(r => `<div class="recent-row"><span>${r.date}</span><span>${r.type}</span><span>${r.desc}</span><strong style="text-align:right;">${won(r.amount)}</strong></div>`).join("")
+    : `<div class="sub-title">저장된 최근 내역이 없습니다.</div>`;
 }
+
 function calcTaxOwner(t) {
   const totalSpend = t.credit + t.debit + t.cashReceipt + t.market + t.transit + t.culture;
   const remain25 = Math.max(0, t.threshold25 - totalSpend);
   const achieved = remain25 === 0;
   let rem = t.threshold25;
   const use = (val) => { const d = Math.min(val, rem); rem -= d; return val - d; };
-  const cEx = use(t.credit);
-  const dEx = use(t.debit + t.cashReceipt);
-  const cuEx = use(t.culture);
-  const mEx = use(t.market + t.transit);
+  const cEx = use(t.credit), dEx = use(t.debit + t.cashReceipt), cuEx = use(t.culture), mEx = use(t.market + t.transit);
   const expected = Math.min(t.limit, Math.round(cEx * 0.15 + dEx * 0.30 + cuEx * 0.30 + mEx * 0.40));
   const remainLimit = Math.max(0, t.limit - expected);
   return { achieved, remain25, expected, remainLimit, needCredit: Math.ceil(remainLimit / 0.15), needDebitCash: Math.ceil(remainLimit / 0.30) };
 }
+
 function renderTaxExtraBlock(owner) {
   const isChildOwner = TAX_EXTRA.childOwner === owner;
   const o = TAX_EXTRA.owners[owner] || {};
   const eduSpent = num(o.eduSpent, 0);
-  const eduRem = Math.max(0, TAX_EXTRA.eduLimit - eduSpent);
   const medTotal = num(o.medSelf, 0) + (isChildOwner ? num(o.medChild, 0) : 0);
-
+  const decided = num(o.estDecidedTax, 0);
+  const paid = num(o.estPaidTax, 0);
+  const diffTax = decided - paid;
   return `
     <div class="tax-need-list" style="margin-top:4px;">
-      ${isChildOwner ? `
-        <div class="tax-need-row">
-          <span>자녀공제 (${TAX_EXTRA.childCount}명) · 교육비 한도</span>
-          <strong>${won(eduSpent)} / ${won(TAX_EXTRA.eduLimit)} (잔여 ${won(eduRem)})</strong>
-        </div>
-        <div class="tax-extra-sub">
-          <span>교복 ${won(o.uniformSpent || 0)}/${won(TAX_EXTRA.uniformLimit)}</span>
-          <span>체험학습 ${won(o.fieldTripSpent || 0)}/${won(TAX_EXTRA.fieldTripLimit)}</span>
-        </div>
-      ` : ""}
-      <div class="tax-need-row">
-        <span>${isChildOwner ? "의료비 (본인+자녀)" : "의료비 (본인)"}</span>
-        <strong>${won(medTotal)}</strong>
-      </div>
-      <div class="tax-need-row">
-        <span>기부금 · 공적보험</span>
-        <strong>${won(o.donation || 0)} · ${won(o.insurance || 0)}</strong>
-      </div>
+      <div class="tax-need-row"><span>자녀공제 (${TAX_EXTRA.childCount}명)</span><strong>${isChildOwner ? "적용" : "미적용"}</strong></div>
+      ${isChildOwner ? `<div class="tax-need-row"><span>교육비 한도</span><strong>${won(eduSpent)} / ${won(TAX_EXTRA.eduLimit)}</strong></div>` : ""}
+      <div class="tax-need-row"><span>${isChildOwner ? "의료비(본인+자녀)" : "의료비(본인)"}</span><strong>${won(medTotal)}</strong></div>
+      <div class="tax-need-row"><span>결정세액 / 납부세액</span><strong>${won(decided)} / ${won(paid)} (${diffTax >= 0 ? "납부" : "환급"} ${won(Math.abs(diffTax))})</strong></div>
+      <div class="tax-note">※ 결정세액·납부세액은 참고용 추정치입니다.</div>
     </div>
   `;
 }
+
 function renderUtilities(u) {
   const idx = 11, prev = 10;
   const uDelta = (cur, old) => {
     const gap = cur - old;
-    if (gap === 0) return `<span>변동 없음</span>`;
+    if (!gap) return `<span>변동 없음</span>`;
     return `<span class="${gap > 0 ? "up" : "down"}">${gap > 0 ? "▲" : "▼"} ${won(Math.abs(gap))}</span>`;
   };
   const meta = [
-    { key: "mgmt", name: "관리비(전기 제외)", cls: "m", color: "#e8a86b" },
+    { key: "mgmt", name: "관리비", cls: "m", color: "#e8a86b" },
     { key: "elec", name: "전기세", cls: "e", color: "#7c9ec3" },
     { key: "gas",  name: "가스비", cls: "g", color: "#df8b8f" }
   ];
-  document.getElementById("utilCards").innerHTML = meta.map(x => {
-    const active = selectedUtilKey === x.key;
-    const dim = selectedUtilKey && !active;
-    return `
-      <button type="button" class="util-mini ${x.cls} ${active ? "selected" : ""} ${dim ? "dim" : ""}" data-util="${x.key}">
-        <div class="util-name">${x.name}</div>
-        <div class="util-val">${won(u[x.key][idx])}</div>
-        <div class="util-delta">
-          <div>전월 ${uDelta(u[x.key][idx], u[x.key][prev])}</div>
-          <div>작년 ${uDelta(u[x.key][idx], u.lastYear[x.key])}</div>
-        </div>
-      </button>`;
-  }).join("");
+  document.getElementById("utilCards").innerHTML = meta.map(x => `
+    <button type="button" class="util-mini ${x.cls} ${selectedUtilKey === x.key ? "selected" : ""} ${selectedUtilKey && selectedUtilKey !== x.key ? "dim" : ""}" data-util="${x.key}">
+      <div class="util-name">${x.name}</div>
+      <div class="util-val">${won(u[x.key][idx])}</div>
+      <div class="util-delta"><div>전월 ${uDelta(u[x.key][idx], u[x.key][prev])}</div><div>작년 ${uDelta(u[x.key][idx], u.lastYear[x.key])}</div></div>
+    </button>`).join("");
   const activeList = selectedUtilKey ? meta.filter(m => m.key === selectedUtilKey) : meta;
   const maxU = Math.max(...activeList.flatMap(m => u[m.key]), 1);
   const W = 380, H = 122, P = 14;
-  const pt = (arr) => arr.map((v, i) => `${P + (i * (W - P * 2)) / 11},${H - P - (v / maxU) * (H - P * 2)}`).join(" ");
+  const pt = arr => arr.map((v, i) => `${P + (i * (W - P * 2)) / 11},${H - P - (v / maxU) * (H - P * 2)}`).join(" ");
   document.getElementById("utilChartBox").innerHTML = `
     <svg viewBox="0 0 ${W} ${H + 18}" preserveAspectRatio="none">
       <line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="#e6e2da" />
       ${activeList.map(m => `<polyline fill="none" stroke="${m.color}" stroke-width="${selectedUtilKey ? 3 : 2.4}" points="${pt(u[m.key])}" />`).join("")}
       ${u.labels.map((lb, i) => `<text x="${P + (i * (W - P * 2)) / 11}" y="${H + 8}" font-size="10" fill="#8c8980" text-anchor="middle">${lb}</text>`).join("")}
-    </svg>
-  `;
-  if (selectedUtilKey) {
-    const m = meta.find(x => x.key === selectedUtilKey);
-    document.getElementById("utilTotalLine").innerHTML =
-      `<strong>${m.name} 단독 보기</strong> · ${won(u[m.key][idx])} · 전월 ${uDelta(u[m.key][idx], u[m.key][prev])} · 작년 ${uDelta(u[m.key][idx], u.lastYear[m.key])}`;
-  } else {
-    const curSum = u.mgmt[idx] + u.elec[idx] + u.gas[idx];
-    const prevSum = u.mgmt[prev] + u.elec[prev] + u.gas[prev];
-    const lySum = u.lastYear.mgmt + u.lastYear.elec + u.lastYear.gas;
-    document.getElementById("utilTotalLine").innerHTML =
-      `합계 <strong>${won(curSum)}</strong> · 전월 ${uDelta(curSum, prevSum)} · 작년 동월 ${uDelta(curSum, lySum)}`;
-  }
+    </svg>`;
+  const curSum = u.mgmt[idx] + u.elec[idx] + u.gas[idx];
+  const prevSum = u.mgmt[prev] + u.elec[prev] + u.gas[prev];
+  const lySum = u.lastYear.mgmt + u.lastYear.elec + u.lastYear.gas;
+  document.getElementById("utilTotalLine").innerHTML = `합계 <strong>${won(curSum)}</strong> · 전월 ${uDelta(curSum, prevSum)} · 작년 동월 ${uDelta(curSum, lySum)}`;
 }
+
 function renderAll(d) {
   currentState = d;
-  renderFilterUI();
-  const src = rangeData || d;
+  document.getElementById("yearSelect").innerHTML = ["2026", "2027", "2028"].map(y => `<option value="${y}" ${y === selectedYear ? "selected" : ""}>${y}년</option>`).join("");
+  updateRangeBarUI();
+  const baseLabel = `현재 기준 (${baseYm})`;
+  document.getElementById("utilScopeBadge").textContent = baseLabel;
+  document.getElementById("cardScopeBadge").textContent = baseLabel;
+  document.getElementById("taxScopeBadge").textContent = baseLabel;
 
-  // 1. 수입 대비 배분
+  const src = rangeData || d;
   const used = src.fixed + src.save + src.spend;
   const diff = src.income - used;
   const overAmt = diff < 0 ? Math.abs(diff) : 0;
   const pct = pctOf(used, src.income);
   const scaleMax = Math.max(src.income, used, 1);
   const statusPill = document.getElementById("incomeStatusPill");
-  if (diff < 0) {
-    statusPill.className = "pill pill-red";
-    statusPill.textContent = `초과 비율 -${Math.max(0, pct - 100)}%`;
-  } else {
-    statusPill.className = "pill pill-green";
-    statusPill.textContent = `여유 비율 ${Math.max(0, 100 - pct)}%`;
-  }
-  document.getElementById("incomeSubTitle").textContent = `수입 대비 배분 현황 (${pct}% 사용)`;
+  statusPill.className = "pill " + (diff < 0 ? "pill-red" : "pill-green");
+  statusPill.textContent = diff < 0 ? `초과 비율 -${Math.max(0, pct - 100)}%` : `여유 비율 ${Math.max(0, 100 - pct)}%`;
+  document.getElementById("incomeSubTitle").textContent = `수입 대비 사용액 현황 (${pct}% 사용)`;
   const w = v => ((Math.max(0, v) / scaleMax) * 100).toFixed(2) + "%";
   const incPos = ((Math.max(0, src.income) / scaleMax) * 100).toFixed(2) + "%";
-  const fixedPct = pctOf(src.fixed, src.income);
-  const savePct = pctOf(src.save, src.income);
-  const spendPct = pctOf(src.spend, src.income);
+  const fixedPct = pctOf(src.fixed, src.income), savePct = pctOf(src.save, src.income), spendPct = pctOf(src.spend, src.income);
   const overPct = Math.max(0, pct - 100);
   const spendWithin = Math.min(src.spend, Math.max(0, src.income - src.fixed - src.save));
   document.getElementById("incomeStack").innerHTML = `
@@ -959,125 +787,91 @@ function renderAll(d) {
       ${src.save ? `<div class="stack-seg seg-save" style="width:${w(src.save)}"><span>저축</span><span>${savePct}%</span></div>` : ""}
       ${spendWithin ? `<div class="stack-seg seg-spend" style="width:${w(spendWithin)}"><span>지출</span><span>${spendPct}%</span></div>` : ""}
       ${overAmt ? `<div class="stack-seg seg-over" style="width:${w(overAmt)}"><span>초과</span><span>${overPct}%</span></div>` : ""}
-    </div>
-  `;
+    </div>`;
   document.getElementById("incomeLegend").innerHTML = `
     <span><i class="dot" style="background:#f2c299"></i>고정비(${fixedPct}%)</span>
     <span><i class="dot" style="background:#b8cde3"></i>저축(${savePct}%)</span>
     <span><i class="dot" style="background:#eeb7b9"></i>지출(${spendPct}%)</span>
-    <span><i class="dash-sample"></i>수입 기준선(100%)</span>
-  `;
+    <span><i class="dash-sample"></i>수입 기준선(100%)</span>`;
   document.getElementById("incomeKpis").innerHTML = `
     <div class="kpi" style="background:#eef5f0"><div class="kpi-top"><span>수입</span></div><div class="kpi-val">${won(src.income)}</div></div>
     <div class="kpi" style="background:#fdf4ea"><div class="kpi-top"><span>고정비</span><span>${fixedPct}%</span></div><div class="kpi-val">${won(src.fixed)}</div></div>
     <div class="kpi" style="background:#edf2f7"><div class="kpi-top"><span>저축/투자</span><span>${savePct}%</span></div><div class="kpi-val">${won(src.save)}</div></div>
-    <div class="kpi" style="background:#f9eded"><div class="kpi-top"><span>지출</span><span>${spendPct}%</span></div><div class="kpi-val">${won(src.spend)}</div></div>
-  `;
+    <div class="kpi" style="background:#f9eded"><div class="kpi-top"><span>지출</span><span>${spendPct}%</span></div><div class="kpi-val">${won(src.spend)}</div></div>`;
   const diffBox = document.getElementById("incomeDiffBox");
   diffBox.className = "diff-box " + (diff < 0 ? "over" : "surplus");
   document.getElementById("incomeDiffLabel").textContent = diff < 0 ? "초과" : "잉여금";
   document.getElementById("incomeDiffVal").textContent = diff < 0 ? won(diff) : "+" + won(diff);
 
-  // 2. 예산대비 (소분류 전월/당월 막대 두께 일치)
-  const totalBudget = src.livingBudget + src.outingBudget;
-  const totalSpent = src.livingSpent + src.outingSpent;
   const bRows = [
     { name: "생활비", s: src.livingSpent, t: src.livingBudget },
     { name: "외출비", s: src.outingSpent, t: src.outingBudget },
-    { name: "합계", s: totalSpent, t: totalBudget }
+    { name: "합계", s: src.livingSpent + src.outingSpent, t: src.livingBudget + src.outingBudget }
   ];
   const bMax = Math.max(...bRows.map(r => Math.max(num(r.s, 0), num(r.t, 0))), 1);
   document.getElementById("livingBudgetList").innerHTML = bRows.map(r => {
     const gap = r.t - r.s;
-    const isOver = gap < 0;
-    const isSave = gap > 0;
-    const refW = ((num(r.t, 0) / bMax) * 100).toFixed(2);
-    const curW = ((num(r.s, 0) / bMax) * 100).toFixed(2);
-    const badgeCls = isOver ? "over" : (isSave ? "save" : "same");
-    const badgeTxt = isOver ? `▲ ${won(Math.abs(gap))} 초과` : (isSave ? `▼ ${won(gap)} 절약` : "변동 없음");
+    const badgeCls = gap < 0 ? "over" : (gap > 0 ? "save" : "same");
+    const badgeTxt = gap < 0 ? `▲ ${won(Math.abs(gap))} 초과` : (gap > 0 ? `▼ ${won(gap)} 절약` : "변동 없음");
     return `
-      <div class="budget-item">
-        <div class="budget-bar-line">
-          <span class="bar-name">${r.name}</span>
-          <div class="budget-seg-track">
-            <div class="budget-ref-bar" style="width:${refW}%"></div>
-            <div class="budget-seg-base" style="width:${curW}%"></div>
-            <span class="budget-ref-inside">예산 ${won(r.t)}</span>
-          </div>
-          <div class="subcat-badge ${badgeCls}">${badgeTxt}</div>
+      <div class="budget-bar-line">
+        <span class="bar-name">${r.name}</span>
+        <div class="budget-seg-track">
+          <div class="budget-ref-bar" style="width:${((num(r.t, 0) / bMax) * 100).toFixed(2)}%"></div>
+          <div class="budget-seg-base" style="width:${((num(r.s, 0) / bMax) * 100).toFixed(2)}%"></div>
         </div>
+        <div class="subcat-badge ${badgeCls}">${badgeTxt}</div>
       </div>`;
   }).join("");
 
-  // 소분류별 사용금액 (전월금액 텍스트 삭제, 생활비 라벨과 동일 스타일)
   const sortedSubs = [...src.subcats].sort((a, b) => b.amount - a.amount);
   const subMax = Math.max(...sortedSubs.map(s => Math.max(num(s.amount, 0), num(s.prev, 0))), 1);
   document.getElementById("subcatList").innerHTML = sortedSubs.map(s => {
-    const cur = num(s.amount, 0);
-    const prev = num(s.prev, 0);
-    const gap = cur - prev;
-    const isOver = prev > 0 && gap > 0;
-    const isSave = prev > 0 && gap < 0;
-    const prevW = ((prev / subMax) * 100).toFixed(2);
-    const curW = ((cur / subMax) * 100).toFixed(2);
-    const badgeCls = prev === 0 ? "same" : (isOver ? "over" : (isSave ? "save" : "same"));
-    const badgeTxt = prev === 0 ? "전월 없음" : (isOver ? `▲ ${won(gap)} 초과` : (isSave ? `▼ ${won(Math.abs(gap))} 절약` : "변동 없음"));
+    const cur = num(s.amount, 0), prev = num(s.prev, 0), gap = cur - prev;
+    const badgeCls = prev === 0 ? "same" : (gap > 0 ? "over" : (gap < 0 ? "save" : "same"));
+    const badgeTxt = prev === 0 ? "전월 없음" : (gap > 0 ? `▲ ${won(gap)} 초과` : (gap < 0 ? `▼ ${won(Math.abs(gap))} 절약` : "변동 없음"));
     return `
-      <div class="subcat-item">
-        <div class="subcat-bar-line">
-          <span class="bar-name">${s.name}</span>
-          <div class="subcat-track-wrap">
-            ${prev > 0 ? `<div class="subcat-prev-bar" style="width:${prevW}%"></div>` : ""}
-            <div class="subcat-cur-bar" style="width:${curW}%"></div>
-            ${prev > 0 ? `<div class="subcat-prev-line" style="left:${prevW}%"></div>` : ""}
-            <span class="subcat-cur-inside">${won(cur)}</span>
-          </div>
-          <div class="subcat-badge ${badgeCls}">${badgeTxt}</div>
+      <div class="subcat-bar-line">
+        <span class="bar-name">${s.name}</span>
+        <div class="subcat-track-wrap">
+          ${prev > 0 ? `<div class="subcat-prev-bar" style="width:${((prev / subMax) * 100).toFixed(2)}%"></div>` : ""}
+          <div class="subcat-cur-bar" style="width:${((cur / subMax) * 100).toFixed(2)}%"></div>
+          ${prev > 0 ? `<div class="subcat-prev-line" style="left:${((prev / subMax) * 100).toFixed(2)}%"></div>` : ""}
+          <span class="subcat-cur-inside">${won(cur)}</span>
         </div>
+        <div class="subcat-badge ${badgeCls}">${badgeTxt}</div>
       </div>`;
   }).join("");
 
   renderUtilities(d.utilities);
 
-  const orderedCards = [...d.cards].sort(
-    (a, b) => (CARD_ORDER[a.type || inferCardType(a.name)] ?? 9) - (CARD_ORDER[b.type || inferCardType(b.name)] ?? 9)
-  );
+  const orderedCards = [...d.cards].sort((a, b) => (CARD_ORDER[a.type || inferCardType(a.name)] ?? 9) - (CARD_ORDER[b.type || inferCardType(b.name)] ?? 9));
   document.getElementById("cardPerfList").innerHTML = orderedCards.map(c => {
-    const lack = Math.max(0, c.target - c.spent);
-    const done = lack === 0;
+    const lack = Math.max(0, c.target - c.spent), done = lack === 0;
     const ratio = c.target > 0 ? Math.min(100, (c.spent / c.target) * 100) : 0;
     return `
-      <div class="bar-row">
-        <div class="bar-main">
-          <div class="bar-label-line">
+      <div class="bar-row" style="display:flex;align-items:center;gap:10px;">
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;">
             <span class="bar-name">${c.name}</span>
-            <span><span class="amt-spent">${won(c.spent)}</span> / <span class="amt-target">${won(c.target)}</span></span>
+            <span><span style="font-weight:800;">${won(c.spent)}</span> / <span style="color:var(--prev-text);">${won(c.target)}</span></span>
           </div>
           <div class="track"><div class="fill" style="width:${ratio}%;background:${done ? "#6f9c7c" : "#e8a86b"}"></div></div>
         </div>
-        ${done
-          ? `<div class="badge-pair done">✓ 실적 달성!</div>`
-          : `<div class="badge-pair lack"><span>부족</span><span>${won(lack)}</span></div>`}
+        ${done ? `<div class="badge-pair done">✓ 실적 달성!</div>` : `<div class="badge-pair lack"><span>부족</span><span>${won(lack)}</span></div>`}
       </div>`;
   }).join("");
 
   document.getElementById("taxGrid").innerHTML = d.tax.map(t => {
-    const r = calcTaxOwner(t);
-    const pct = Math.min(100, (r.expected / t.limit) * 100);
-    const bodyId = `taxBody_${t.owner}`;
+    const r = calcTaxOwner(t), pct = Math.min(100, (r.expected / t.limit) * 100), bodyId = `taxBody_${t.owner}`;
     return `
       <div class="owner-box ${t.owner === "미소" ? "miso" : "kisang"}">
         <div class="owner-head">
           <button type="button" class="toggle-btn owner-name" data-toggle="${bodyId}"><span class="caret">▾</span>${t.owner}</button>
-          <span class="pill ${r.achieved ? "pill-green" : "pill-amber"}">
-            ${r.achieved ? "✓ 25% 달성" : `25% 미달 (${won(r.remain25)} 부족)`}
-          </span>
+          <span class="pill ${r.achieved ? "pill-green" : "pill-amber"}">${r.achieved ? "✓ 25% 달성" : `25% 미달 (${won(r.remain25)} 부족)`}</span>
         </div>
         <div id="${bodyId}" style="display:flex;flex-direction:column;gap:7px;">
-          <div class="tax-line">
-            <span>예상 소득공제액 <strong>${won(r.expected)}</strong></span>
-            <span>남은 한도 <strong>${won(r.remainLimit)}</strong></span>
-          </div>
+          <div class="tax-line"><span>예상 소득공제액 <strong>${won(r.expected)}</strong></span><span>남은 한도 <strong>${won(r.remainLimit)}</strong></span></div>
           <div class="track"><div class="fill" style="width:${pct}%;background:${t.owner === "미소" ? "#e8a86b" : "#7c9ec3"}"></div></div>
           <div class="tax-need-list">
             <div class="tax-need-row"><span>신용카드 추가 사용 필요</span><strong>${won(r.needCredit)}</strong></div>
@@ -1090,14 +884,11 @@ function renderAll(d) {
 
   let grand = 0;
   document.getElementById("acctRow").innerHTML = d.accounts.map((g, i) => {
-    const sum = g.items.reduce((a, b) => a + num(b[1], 0), 0);
-    grand += sum;
+    const sum = g.items.reduce((a, b) => a + num(b[1], 0), 0); grand += sum;
     const bodyId = `acctBody_${i}`;
     return `
       <div class="acct-col ${g.cls}">
-        <div class="acct-head">
-          <button type="button" class="toggle-btn" data-toggle="${bodyId}"><span class="caret">▾</span>${g.group}</button>
-        </div>
+        <div class="acct-head"><button type="button" class="toggle-btn" data-toggle="${bodyId}"><span class="caret">▾</span>${g.group}</button></div>
         <div id="${bodyId}" style="display:flex;flex-direction:column;gap:5px;flex:1;">
           ${g.items.map(([nm, v]) => `<div class="acct-item"><span>${nm}</span><span style="${v < 0 ? "color:#9d2235;font-weight:700" : ""}">${won(v)}</span></div>`).join("")}
           <div class="acct-total"><span>합계</span><span>${won(sum)}</span></div>
@@ -1105,22 +896,12 @@ function renderAll(d) {
       </div>`;
   }).join("");
   document.getElementById("acctGrandTotal").textContent = `합계 ${won(grand)}`;
-
+  renderRecentLogs();
   applyToggleStates();
 }
 
-document.addEventListener("click", (e) => {
-  const tBtn = e.target.closest(".toggle-btn[data-toggle]");
-  if (tBtn) { const id = tBtn.dataset.toggle; collapsedMap[id] = !collapsedMap[id]; applyToggleStates(); return; }
-  const uBtn = e.target.closest(".util-mini[data-util]");
-  if (uBtn) { const key = uBtn.dataset.util; selectedUtilKey = selectedUtilKey === key ? null : key; renderUtilities(currentState.utilities); }
-});
-
-function fillSelect(id, opts) {
-  document.getElementById(id).innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join("");
-}
-fillSelect("fFromAcct", ACCOUNTS);
-fillSelect("fToAcct", ACCOUNTS);
+document.getElementById("fFromAcct").innerHTML = ACCOUNTS.map(o => `<option value="${o}">${o}</option>`).join("");
+document.getElementById("fToAcct").innerHTML = ACCOUNTS.map(o => `<option value="${o}">${o}</option>`).join("");
 document.getElementById("fDate").value = `${curYM}-${String(now.getDate()).padStart(2, "0")}`;
 document.getElementById("monthSelect").innerHTML = [curYM, "2026-11", "2026-10"].map(m => `<option value="${m}">${m} 현황</option>`).join("");
 
@@ -1135,45 +916,40 @@ async function loadBaseDashboard(ym) {
   try {
     const json = await fetchDashboardJson(ym);
     if (!json) return;
-    if (Array.isArray(json.availableMonths) && json.availableMonths.length) {
-      document.getElementById("monthSelect").innerHTML =
-        json.availableMonths.map(m => `<option value="${m}" ${m === ym ? "selected" : ""}>${m} 현황</option>`).join("");
-    }
     baseYm = json.dashboard.ym || ym;
-    const mapped = mapWorkerToState(json);
-    const hasPrev = mapped.subcats.some(s => num(s.prev, 0) > 0);
-    if (!hasPrev) {
-      const prevJson = await fetchDashboardJson(prevYmOf(baseYm));
-      const prevMap = {};
-      for (const s of (prevJson?.dashboard?.subcats || [])) prevMap[s.name] = num(s.amount, 0);
-      mapped.subcats = mapped.subcats.map(s => ({ ...s, prev: num(s.prev, 0) || num(prevMap[s.name], 0) }));
-    }
+    const d = json.dashboard;
+    const mapped = {
+      ...SAMPLE,
+      month: baseYm,
+      income: num(d.monthIncome, 0), fixed: num(d.monthFixed, 0), save: num(d.monthSaveInvest, 0), spend: num(d.monthExpense, 0),
+      livingBudget: num(d.living?.allocated, SAMPLE.livingBudget), livingSpent: num(d.living?.spent, 0),
+      outingBudget: num(d.outing?.allocated, SAMPLE.outingBudget), outingSpent: num(d.outing?.spent, 0),
+      subcats: Array.isArray(d.subcats) && d.subcats.length ? d.subcats : SAMPLE.subcats
+    };
+    const prevJson = await fetchDashboardJson(prevYmOf(baseYm));
+    const prevMap = Object.fromEntries((prevJson?.dashboard?.subcats || []).map(s => [s.name, num(s.amount, 0)]));
+    mapped.subcats = mapped.subcats.map(s => ({ ...s, prev: num(s.prev, 0) || num(prevMap[s.name], 0) }));
     renderAll(mapped);
-  } catch (err) { console.warn("Dashboard fallback:", err); }
+  } catch (err) { console.warn(err); }
 }
 
 async function loadRangeSummary() {
-  const sorted = [...selectedMonths].sort((a, b) => a - b);
+  const s = Math.min(rangeStart, rangeEnd), e = Math.max(rangeStart, rangeEnd);
+  const months = Array.from({ length: e - s + 1 }, (_, i) => s + i);
   try {
-    const results = await Promise.all(sorted.map(async m => {
+    const results = await Promise.all(months.map(async m => {
       const ym = `${selectedYear}-${String(m).padStart(2, "0")}`;
       const json = await fetchDashboardJson(ym);
       return json ? { ym, dash: json.dashboard } : null;
     }));
     const valid = results.filter(Boolean);
     if (!valid.length) { rangeData = null; renderAll(currentState); return; }
-
-    const firstYm = valid[0].ym;
-    const prevJson = await fetchDashboardJson(prevYmOf(firstYm));
-    const prevMap = {};
-    for (const s of (prevJson?.dashboard?.subcats || [])) prevMap[s.name] = num(s.amount, 0);
-
+    const prevJson = await fetchDashboardJson(prevYmOf(valid[0].ym));
+    const prevMap = Object.fromEntries((prevJson?.dashboard?.subcats || []).map(s => [s.name, num(s.amount, 0)]));
     const subMap = {};
-    let income = 0, fixed = 0, save = 0, spend = 0;
-    let livingBudget = 0, livingSpent = 0, outingBudget = 0, outingSpent = 0;
+    let income = 0, fixed = 0, save = 0, spend = 0, livingBudget = 0, livingSpent = 0, outingBudget = 0, outingSpent = 0;
     for (const { dash: d } of valid) {
-      income += num(d.monthIncome, 0); fixed += num(d.monthFixed, 0);
-      save += num(d.monthSaveInvest, 0); spend += num(d.monthExpense, 0);
+      income += num(d.monthIncome, 0); fixed += num(d.monthFixed, 0); save += num(d.monthSaveInvest, 0); spend += num(d.monthExpense, 0);
       livingBudget += num(d.living?.allocated, 0); livingSpent += num(d.living?.spent, 0);
       outingBudget += num(d.outing?.allocated, 0); outingSpent += num(d.outing?.spent, 0);
       for (const s of (d.subcats || [])) {
@@ -1182,32 +958,36 @@ async function loadRangeSummary() {
         subMap[s.name].prev += num(s.prev, 0) || num(prevMap[s.name], 0);
       }
     }
-    rangeData = {
-      income, fixed, save, spend, livingBudget, livingSpent, outingBudget, outingSpent,
-      subcats: Object.entries(subMap).map(([name, v]) => ({ name, amount: v.amount, prev: v.prev }))
-    };
+    rangeData = { income, fixed, save, spend, livingBudget, livingSpent, outingBudget, outingSpent, subcats: Object.entries(subMap).map(([name, v]) => ({ name, ...v })) };
   } catch { rangeData = null; }
   renderAll(currentState);
 }
 
-document.getElementById("yearSelect").addEventListener("change", (e) => { selectedYear = e.target.value; loadRangeSummary(); });
-document.getElementById("monthChips").addEventListener("click", (e) => {
-  const btn = e.target.closest(".m-chip");
-  if (!btn) return;
-  const m = Number(btn.dataset.m);
-  if (selectedMonths.includes(m)) { if (selectedMonths.length > 1) selectedMonths = selectedMonths.filter(x => x !== m); }
-  else { selectedMonths = [...selectedMonths, m].sort((a, b) => a - b); }
+const onRangeChange = () => {
+  rangeStart = Number(document.getElementById("rangeStart").value);
+  rangeEnd = Number(document.getElementById("rangeEnd").value);
+  updateRangeBarUI();
   loadRangeSummary();
-});
-document.getElementById("monthSelect").addEventListener("change", (e) => { baseYm = e.target.value; loadBaseDashboard(baseYm); });
+};
+document.getElementById("rangeStart").addEventListener("input", onRangeChange);
+document.getElementById("rangeEnd").addEventListener("input", onRangeChange);
+document.getElementById("yearSelect").addEventListener("change", e => { selectedYear = e.target.value; loadRangeSummary(); });
+document.getElementById("monthSelect").addEventListener("change", e => { baseYm = e.target.value; loadBaseDashboard(baseYm); });
 
-document.querySelectorAll(".tab-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    currentTab = btn.dataset.tab;
-  });
+document.addEventListener("click", (e) => {
+  const tBtn = e.target.closest(".toggle-btn[data-toggle]");
+  if (tBtn) { collapsedMap[tBtn.dataset.toggle] = !collapsedMap[tBtn.dataset.toggle]; applyToggleStates(); return; }
+  const uBtn = e.target.closest(".util-mini[data-util]");
+  if (uBtn) { selectedUtilKey = selectedUtilKey === uBtn.dataset.util ? null : uBtn.dataset.util; renderUtilities(currentState.utilities); return; }
+  const eBtn = e.target.closest("[data-open-entry]");
+  if (eBtn) {
+    currentTab = eBtn.dataset.openEntry;
+    document.getElementById("entryModalTitle").textContent = `${currentTab} 등록`;
+    document.getElementById("entryModal").classList.add("open");
+  }
 });
+
+document.getElementById("closeEntryModal").addEventListener("click", () => document.getElementById("entryModal").classList.remove("open"));
 
 document.getElementById("entryForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -1217,47 +997,33 @@ document.getElementById("entryForm").addEventListener("submit", async (e) => {
     desc: document.getElementById("fTitle").value, amount: Number(document.getElementById("fAmount").value || 0),
     mainCat: document.getElementById("fMainCat").value, minor: document.getElementById("fSubCat").value,
     fromAcct: document.getElementById("fFromAcct").value, toAcct: document.getElementById("fToAcct").value,
-    note: document.getElementById("fNote").value, fixed: document.getElementById("fFixed").checked,
-    excludePerf: false, excludeYearEnd: false
+    note: document.getElementById("fNote").value, fixed: document.getElementById("fFixed").checked
   };
+  recentLogs.unshift({ date: payload.date, type: payload.type, desc: payload.desc, amount: payload.amount });
+  localStorage.setItem("ledger_recent_10", JSON.stringify(recentLogs.slice(0, 10)));
+  renderRecentLogs();
   try {
     const res = await fetch(`${WORKER_URL}/`, { method: "POST", headers: apiHeaders(true), body: JSON.stringify(payload) });
     if (!res.ok) throw new Error(String(res.status));
     toast("노션에 저장했습니다.");
-  } catch (err) { toast(err.message === "401" ? "APP_KEY 인증 실패 (401)" : "Worker 연결 확인 필요"); }
+    document.getElementById("entryModal").classList.remove("open");
+  } catch (err) { toast(err.message === "401" ? "APP_KEY 인증 실패 (401)" : "최근 10건 반영 · Worker 확인 필요"); }
 });
 
 function makeDayDate(day) {
-  const n = new Date();
-  const y = n.getFullYear(), m = n.getMonth() + 1;
+  const n = new Date(), y = n.getFullYear(), m = n.getMonth() + 1;
   const lastDay = new Date(y, m, 0).getDate();
-  const dd = String(Math.min(Math.max(1, Number(day || 1)), lastDay)).padStart(2, "0");
-  return `${y}-${String(m).padStart(2, "0")}-${dd}`;
+  return `${y}-${String(m).padStart(2, "0")}-${String(Math.min(Math.max(1, Number(day || 1)), lastDay)).padStart(2, "0")}`;
 }
-function sortBatchRows() {
-  batchRows.sort((a, b) => Number(a.day || 1) - Number(b.day || 1));
-}
+function sortBatchRows() { batchRows.sort((a, b) => Number(a.day || 1) - Number(b.day || 1)); }
 function openBatch(mode) {
   batchMode = mode;
   document.getElementById("batchModalTitle").textContent = mode === "fixed" ? "고정비 일괄등록" : "통장정리 일괄등록";
   const savedRaw = localStorage.getItem(draftKey(mode));
   let src = mode === "fixed" ? currentState.fixedTemplates : currentState.bankTemplates;
-  let hasDraft = false;
-  if (savedRaw) {
-    try {
-      const parsed = JSON.parse(savedRaw);
-      if (Array.isArray(parsed) && parsed.length) { src = parsed; hasDraft = true; }
-    } catch {}
-  }
-  document.getElementById("batchMonthNotice").textContent =
-    `저장 시 날짜는 현재 연월(${curYM}) 기준으로 자동 입력됩니다.${hasDraft ? " · 임시 저장된 값(설정 중)을 불러왔습니다." : ""}`;
-  batchRows = src.map(r => ({
-    checked: true, user: "공동",
-    mainCat: mode === "fixed" ? "고정비" : "", subCat: mode === "fixed" ? "고정비" : "",
-    ...r
-  }));
-  sortBatchRows();
-  renderBatchTable();
+  if (savedRaw) { try { const p = JSON.parse(savedRaw); if (Array.isArray(p) && p.length) src = p; } catch {} }
+  batchRows = src.map(r => ({ checked: true, user: "공동", mainCat: mode === "fixed" ? "고정비" : "", subCat: mode === "fixed" ? "고정비" : "", ...r }));
+  sortBatchRows(); renderBatchTable();
   document.getElementById("batchModal").classList.add("open");
 }
 function renderBatchTable() {
@@ -1267,90 +1033,51 @@ function renderBatchTable() {
     : `<tr><th>선택</th><th>사용내역</th><th>날짜(일)</th><th style="text-align:right;">금액</th><th>출금계좌</th><th>입금계좌</th></tr>`;
   const days = Array.from({ length: 31 }, (_, i) => i + 1);
   const opt = (arr, val) => arr.map(o => `<option value="${o}" ${o === val ? "selected" : ""}>${o}</option>`).join("");
-  const body = batchRows.map((r, i) => `
+  document.getElementById("batchTable").innerHTML = `<thead>${head}</thead><tbody>${batchRows.map((r, i) => `
     <tr>
       <td><input type="checkbox" data-i="${i}" data-k="checked" ${r.checked ? "checked" : ""} style="width:16px;height:16px;" /></td>
       <td><input type="text" data-i="${i}" data-k="title" value="${r.title || ""}" /></td>
       <td><select data-i="${i}" data-k="day">${days.map(d => `<option value="${d}" ${Number(r.day) === d ? "selected" : ""}>${String(d).padStart(2,"0")}일</option>`).join("")}</select></td>
       <td><input type="number" data-i="${i}" data-k="amount" value="${r.amount || 0}" /></td>
-      ${isFixed ? `
-        <td><select data-i="${i}" data-k="user">${opt(USERS, r.user || "공동")}</select></td>
-        <td><select data-i="${i}" data-k="mainCat">${opt(MAIN_CATS, r.mainCat || "고정비")}</select></td>
-        <td><select data-i="${i}" data-k="subCat">${opt(SUB_CATS, r.subCat || "고정비")}</select></td>
-        <td><select data-i="${i}" data-k="pay">${opt(PAY_METHODS, r.pay)}</select></td>
-        <td><select data-i="${i}" data-k="card">${opt(CARDS, r.card)}</select></td>` : ""}
+      ${isFixed ? `<td><select data-i="${i}" data-k="user">${opt(USERS, r.user || "공동")}</select></td><td><select data-i="${i}" data-k="mainCat">${opt(MAIN_CATS, r.mainCat || "고정비")}</select></td><td><select data-i="${i}" data-k="subCat">${opt(SUB_CATS, r.subCat || "고정비")}</select></td><td><select data-i="${i}" data-k="pay">${opt(PAY_METHODS, r.pay)}</select></td><td><select data-i="${i}" data-k="card">${opt(CARDS, r.card)}</select></td>` : ""}
       <td><select data-i="${i}" data-k="from">${opt(ACCOUNTS, r.from)}</select></td>
       <td><select data-i="${i}" data-k="to">${opt(ACCOUNTS, r.to)}</select></td>
-    </tr>
-  `).join("");
-  document.getElementById("batchTable").innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
-  updateBatchSummary();
-}
-function updateBatchSummary() {
+    </tr>`).join("")}</tbody>`;
   const sel = batchRows.filter(r => r.checked);
-  const sum = sel.reduce((a, b) => a + num(b.amount, 0), 0);
-  document.getElementById("batchSummary").textContent = `선택 ${sel.length}건 · 합계 ${won(sum)}`;
+  document.getElementById("batchSummary").textContent = `선택 ${sel.length}건 · 합계 ${won(sel.reduce((a, b) => a + num(b.amount, 0), 0))}`;
 }
-document.getElementById("batchTable").addEventListener("input", (e) => {
+document.getElementById("batchTable").addEventListener("input", e => {
   const i = Number(e.target.dataset.i), k = e.target.dataset.k;
   if (Number.isNaN(i) || !k) return;
   batchRows[i][k] = e.target.type === "checkbox" ? e.target.checked : (k === "amount" || k === "day" ? Number(e.target.value) : e.target.value);
-  if (k === "day") { sortBatchRows(); renderBatchTable(); return; }
-  updateBatchSummary();
+  if (k === "day") sortBatchRows();
+  renderBatchTable();
 });
 document.getElementById("addBatchRowBtn").addEventListener("click", () => {
-  batchRows.push(batchMode === "fixed"
-    ? { checked: true, title: "", day: now.getDate(), amount: 0, user: "공동", mainCat: "고정비", subCat: "고정비", pay: "선택 안 함", card: "선택 안 함", from: "선택 안 함", to: "선택 안 함" }
-    : { checked: true, title: "", day: now.getDate(), amount: 0, from: "선택 안 함", to: "선택 안 함" });
-  sortBatchRows();
-  renderBatchTable();
+  batchRows.push({ checked: true, title: "", day: now.getDate(), amount: 0, user: "공동", mainCat: "고정비", subCat: "고정비", pay: "선택 안 함", card: "선택 안 함", from: "선택 안 함", to: "선택 안 함" });
+  sortBatchRows(); renderBatchTable();
 });
 document.getElementById("openFixedModal").addEventListener("click", () => openBatch("fixed"));
 document.getElementById("openBankModal").addEventListener("click", () => openBatch("bank"));
 document.getElementById("closeBatchModal").addEventListener("click", () => document.getElementById("batchModal").classList.remove("open"));
-
-document.getElementById("resetDraftBtn").addEventListener("click", () => {
-  localStorage.removeItem(draftKey(batchMode));
-  const base = batchMode === "fixed" ? currentState.fixedTemplates : currentState.bankTemplates;
-  batchRows = base.map(r => ({ checked: true, user: "공동", mainCat: "고정비", subCat: "고정비", ...r }));
-  sortBatchRows();
-  renderBatchTable();
-  document.getElementById("batchMonthNotice").textContent = `저장 시 날짜는 현재 연월(${curYM}) 기준으로 자동 입력됩니다. · 기본 템플릿으로 초기화됨`;
-  toast("임시 저장을 초기화했습니다.");
-});
-
-document.getElementById("saveDraftBtn").addEventListener("click", () => {
-  localStorage.setItem(draftKey(batchMode), JSON.stringify(batchRows));
-  toast("임시 저장했습니다.");
-});
-
+document.getElementById("resetDraftBtn").addEventListener("click", () => { localStorage.removeItem(draftKey(batchMode)); openBatch(batchMode); toast("초기화 완료"); });
+document.getElementById("saveDraftBtn").addEventListener("click", () => { localStorage.setItem(draftKey(batchMode), JSON.stringify(batchRows)); toast("임시 저장했습니다."); });
 document.getElementById("saveBatchBtn").addEventListener("click", async () => {
-  const items = batchRows.filter(r => r.checked && String(r.title || "").trim()).map(r => ({
-    ...r,
-    desc: r.title.trim(),
-    user: r.user || "공동",
-    mainCat: r.mainCat || (batchMode === "fixed" ? "고정비" : ""),
-    minor: r.subCat || (batchMode === "fixed" ? "고정비" : ""),
-    group: batchMode === "fixed" ? "고정비" : "계좌이체",
-    fixed: batchMode === "fixed",
-    tab: batchMode === "bank" ? "통장분리" : "",
-    date: makeDayDate(r.day)
-  }));
-  if (!items.length) return toast("저장할 항목을 선택해 주세요.");
+  const items = batchRows.filter(r => r.checked && String(r.title || "").trim()).map(r => ({ ...r, desc: r.title.trim(), date: makeDayDate(r.day) }));
+  if (!items.length) return toast("선택된 항목이 없습니다.");
   try {
     const res = await fetch(`${WORKER_URL}/`, { method: "POST", headers: apiHeaders(true), body: JSON.stringify({ mode: "batch", batchType: batchMode, items }) });
     if (!res.ok) throw new Error(String(res.status));
     localStorage.removeItem(draftKey(batchMode));
-    toast(`${items.length}건 일괄 저장 완료!`);
+    toast(`${items.length}건 저장 완료`);
     document.getElementById("batchModal").classList.remove("open");
-  } catch (err) { toast(err.message === "401" ? "APP_KEY 인증 실패 (401)" : `${items.length}건 전송 실패 (Worker 확인 필요)`); }
+  } catch { toast("전송 실패 (Worker 확인 필요)"); }
 });
 
 // === 설정 (맨 아래 배치) ===
 const WORKER_URL = "https://notion-ledger-api.yoo-miso.workers.dev";
 const APP_KEY = "sfE79ds3af@sd#"; // Cloudflare APP_SECRET과 같은 값으로 교체
 
-// 초기 로드
 renderAll(SAMPLE);
 loadBaseDashboard(curYM);
 loadRangeSummary();
