@@ -55,9 +55,7 @@
     border: 1px solid var(--border); background: #fff; color: #66635c;
     border-radius: 8px; padding: 4px 7px; font-size: 11.5px; font-weight: 700; cursor: pointer;
   }
-  .m-chip.active {
-    background: var(--sage); border-color: var(--sage); color: #fff;
-  }
+  .m-chip.active { background: var(--sage); border-color: var(--sage); color: #fff; }
   .scope-summary {
     background: var(--sage-bg); border: 1px solid var(--sage-bd); color: #2f6b43;
     border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
@@ -68,27 +66,27 @@
   }
 
   /* Grid rows */
-  .row-top {
-    display: grid; grid-template-columns: 1fr 1.25fr 1.15fr; gap: 16px; align-items: stretch;
-  }
-  .row-mid {
-    display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; align-items: stretch;
-  }
-  @media (max-width: 1100px) {
-    .row-top, .row-mid { grid-template-columns: 1fr; }
-  }
+  .row-top { display: grid; grid-template-columns: 1fr 1.25fr 1.15fr; gap: 16px; align-items: stretch; }
+  .row-mid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; align-items: stretch; }
+  @media (max-width: 1100px) { .row-top, .row-mid { grid-template-columns: 1fr; } }
 
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
     padding: 18px; display: flex; flex-direction: column; gap: 12px;
     box-shadow: 0 2px 10px rgba(47,47,43,0.03);
   }
-  .card-head {
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .card-head-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
   .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
   .sub-title { font-size: 12px; color: var(--muted); }
+
+  /* Toggle button */
+  .toggle-btn {
+    border: none; background: transparent; color: inherit; font: inherit; font-weight: inherit;
+    display: inline-flex; align-items: center; gap: 5px; cursor: pointer; padding: 0;
+  }
+  .caret { font-size: 10px; opacity: 0.72; transition: transform 0.15s ease; }
+  .collapsed-body { display: none !important; }
 
   /* Pills & Badges */
   .pill {
@@ -124,9 +122,7 @@
   .seg-save { background: #b8cde3; }
   .seg-spend { background: #eeb7b9; }
   .seg-over { background: #fae4e5; color: var(--red); border-left: 1px dashed var(--red); }
-  .income-line {
-    position: absolute; top: 20px; bottom: 18px; border-left: 2px dashed var(--red); z-index: 2;
-  }
+  .income-line { position: absolute; top: 20px; bottom: 18px; border-left: 2px dashed var(--red); z-index: 2; }
   .income-line-top {
     position: absolute; top: 2px; font-size: 10.5px; font-weight: 700; color: var(--red);
     transform: translateX(-50%); white-space: nowrap;
@@ -137,15 +133,9 @@
   }
   .legend-row { display: flex; flex-wrap: wrap; gap: 10px 12px; font-size: 11.5px; color: #66635c; align-items: center; }
   .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
-  .dash-sample {
-    display: inline-block; width: 14px; border-top: 2px dashed var(--red);
-    vertical-align: middle; margin-right: 4px;
-  }
+  .dash-sample { display: inline-block; width: 14px; border-top: 2px dashed var(--red); vertical-align: middle; margin-right: 4px; }
   .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .kpi {
-    border-radius: 12px; padding: 10px 12px; border: 1px solid var(--border);
-    display: flex; flex-direction: column; gap: 4px;
-  }
+  .kpi { border-radius: 12px; padding: 10px 12px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
   .kpi-top { display: flex; justify-content: space-between; font-size: 11.5px; color: #66635c; font-weight: 600; }
   .kpi-val { font-size: 16px; font-weight: 800; }
   .diff-box {
@@ -164,7 +154,8 @@
   .sub-box.subcat { background: #faf9f6; flex: 1; }
   .sub-box-head {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 14px; font-weight: 800; color: #22221e;
+    font-size: 13.5px; font-weight: 800; color: #22221e;
+    border-bottom: 1px solid rgba(0,0,0,0.07); padding-bottom: 6px;
   }
   .bar-row { display: flex; align-items: center; gap: 10px; }
   .bar-main { flex: 1; display: flex; flex-direction: column; gap: 4px; }
@@ -199,19 +190,18 @@
   .owner-box { border-radius: 14px; padding: 12px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
   .owner-box.miso { background: #fcf3ec; }
   .owner-box.kisang { background: #f0f4f8; }
-  .owner-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .owner-name { font-size: 14.5px; font-weight: 800; color: #1f1f1b; }
+  .owner-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    border-bottom: 1px solid rgba(0,0,0,0.07); padding-bottom: 6px;
+  }
+  .owner-name { font-size: 14px; font-weight: 800; color: #1f1f1b; }
   .tax-line { display: flex; justify-content: space-between; font-size: 12px; }
   .tax-need-list { display: flex; flex-direction: column; gap: 4px; font-size: 12px; padding-top: 4px; border-top: 1px dashed rgba(0,0,0,0.08); }
   .tax-need-row { display: flex; justify-content: space-between; }
 
   /* Accounts */
-  .acct-row {
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: stretch;
-  }
-  @media (max-width: 960px) {
-    .acct-row { grid-template-columns: repeat(5, 220px); overflow-x: auto; padding-bottom: 4px; }
-  }
+  .acct-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+  @media (max-width: 960px) { .acct-row { grid-template-columns: repeat(5, 220px); overflow-x: auto; padding-bottom: 4px; } }
   .acct-col {
     border-radius: 14px; padding: 12px; border: 1px solid var(--border);
     display: flex; flex-direction: column; gap: 6px; min-height: 170px;
@@ -221,7 +211,7 @@
   .acct-col.c3 { background: #f3eff8; }
   .acct-col.c4 { background: #f1f6ef; }
   .acct-col.c5 { background: #f5f4f0; }
-  .acct-head { font-size: 13px; font-weight: 800; display: flex; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.06); padding-bottom: 5px; }
+  .acct-head { font-size: 13px; font-weight: 800; display: flex; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.07); padding-bottom: 6px; }
   .acct-item { display: flex; justify-content: space-between; font-size: 12px; gap: 6px; }
   .acct-total { margin-top: auto; padding-top: 6px; border-top: 1px solid rgba(0,0,0,0.08); display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 800; }
 
@@ -256,9 +246,7 @@
   .note-check-row { display: grid; grid-template-columns: 72px 1fr auto; gap: 8px; align-items: center; }
   @media (max-width: 720px) { .note-check-row { grid-template-columns: 1fr; } }
   .note-check-row label.lbl { font-size: 12.5px; font-weight: 600; color: #5f5c54; }
-  .note-check-row input[type="text"] {
-    height: 34px; border: 1px solid #dbd7cf; border-radius: 9px; padding: 0 10px; font-size: 13px;
-  }
+  .note-check-row input[type="text"] { height: 34px; border: 1px solid #dbd7cf; border-radius: 9px; padding: 0 10px; font-size: 13px; }
   .checks { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; font-size: 12.5px; font-weight: 600; }
   .checks label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
   .submit-btn {
@@ -323,48 +311,62 @@
   <div class="row-top">
     <section class="card" id="incomeCard">
       <div class="card-head">
-        <div class="card-title">수입 대비 배분</div>
+        <div class="card-title">
+          <button type="button" class="toggle-btn" data-toggle="incomeBody"><span class="caret">▾</span>수입 대비 배분</button>
+        </div>
         <div class="card-head-right">
           <span class="pill pill-green" id="incomeScopeBadge"></span>
           <span class="pill" id="incomeStatusPill">-</span>
         </div>
       </div>
-      <div class="sub-title" id="incomeSubTitle"></div>
-      <div class="stack-wrap" id="incomeStack"></div>
-      <div class="legend-row" id="incomeLegend"></div>
-      <div class="kpi-grid" id="incomeKpis"></div>
-      <div class="diff-box" id="incomeDiffBox">
-        <span id="incomeDiffLabel">차액</span>
-        <span id="incomeDiffVal">₩0</span>
+      <div id="incomeBody" style="display:flex;flex-direction:column;gap:12px;flex:1;">
+        <div class="sub-title" id="incomeSubTitle"></div>
+        <div class="stack-wrap" id="incomeStack"></div>
+        <div class="legend-row" id="incomeLegend"></div>
+        <div class="kpi-grid" id="incomeKpis"></div>
+        <div class="diff-box" id="incomeDiffBox">
+          <span id="incomeDiffLabel">차액</span>
+          <span id="incomeDiffVal">₩0</span>
+        </div>
       </div>
     </section>
 
     <section class="card">
       <div class="card-head">
-        <div class="card-title">예산대비</div>
+        <div class="card-title">
+          <button type="button" class="toggle-btn" data-toggle="budgetBody"><span class="caret">▾</span>예산대비</button>
+        </div>
         <span class="pill pill-green" id="budgetScopeBadge"></span>
       </div>
-      <div class="sub-box living">
-        <div class="sub-box-head"><span>생활비 · 외출비</span></div>
-        <div id="livingBudgetList" style="display:flex;flex-direction:column;gap:9px;"></div>
-      </div>
-      <div class="sub-box subcat">
-        <div class="sub-box-head">
-          <span>소분류별 사용금액</span>
-          <span class="sub-title">생활비+외출비 기준</span>
+      <div id="budgetBody" style="display:flex;flex-direction:column;gap:12px;flex:1;">
+        <div class="sub-box living">
+          <div class="sub-box-head">
+            <button type="button" class="toggle-btn" data-toggle="livingBudgetList"><span class="caret">▾</span>생활비 · 외출비</button>
+          </div>
+          <div id="livingBudgetList" style="display:flex;flex-direction:column;gap:9px;"></div>
         </div>
-        <div id="subcatList" style="display:flex;flex-direction:column;gap:7px;"></div>
+        <div class="sub-box subcat">
+          <div class="sub-box-head">
+            <button type="button" class="toggle-btn" data-toggle="subcatList"><span class="caret">▾</span>소분류별 사용금액</button>
+            <span class="sub-title">생활비+외출비 기준</span>
+          </div>
+          <div id="subcatList" style="display:flex;flex-direction:column;gap:7px;"></div>
+        </div>
       </div>
     </section>
 
     <section class="card">
       <div class="card-head">
-        <div class="card-title">공과금 비교</div>
+        <div class="card-title">
+          <button type="button" class="toggle-btn" data-toggle="utilBody"><span class="caret">▾</span>공과금 비교</button>
+        </div>
         <span class="pill pill-muted" id="utilScopeBadge">현재 기준</span>
       </div>
-      <div class="util-grid" id="utilCards"></div>
-      <div class="chart-box" id="utilChartBox"></div>
-      <div class="sub-title" id="utilTotalLine" style="text-align:center;"></div>
+      <div id="utilBody" style="display:flex;flex-direction:column;gap:12px;flex:1;">
+        <div class="util-grid" id="utilCards"></div>
+        <div class="chart-box" id="utilChartBox"></div>
+        <div class="sub-title" id="utilTotalLine" style="text-align:center;"></div>
+      </div>
     </section>
   </div>
 
@@ -372,7 +374,9 @@
   <div class="row-mid">
     <section class="card">
       <div class="card-head">
-        <div class="card-title">카드 실적</div>
+        <div class="card-title">
+          <button type="button" class="toggle-btn" data-toggle="cardPerfList"><span class="caret">▾</span>카드 실적</button>
+        </div>
         <span class="pill pill-muted" id="cardScopeBadge">현재 기준</span>
       </div>
       <div id="cardPerfList" style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -380,7 +384,9 @@
 
     <section class="card">
       <div class="card-head">
-        <div class="card-title">2026년 명의자별 카드 · 연말정산</div>
+        <div class="card-title">
+          <button type="button" class="toggle-btn" data-toggle="taxGrid"><span class="caret">▾</span>2026년 명의자별 카드 · 연말정산</button>
+        </div>
         <span class="pill pill-muted" id="taxScopeBadge">현재 기준</span>
       </div>
       <div class="tax-grid" id="taxGrid"></div>
@@ -390,7 +396,10 @@
   <!-- 현재 통장 잔액 -->
   <section class="card">
     <div class="card-head">
-      <div class="card-title">현재 통장 잔액 <span class="pill pill-muted">현재 기준</span></div>
+      <div class="card-title">
+        <button type="button" class="toggle-btn" data-toggle="acctRow"><span class="caret">▾</span>현재 통장 잔액</button>
+        <span class="pill pill-muted">현재 기준</span>
+      </div>
       <strong id="acctGrandTotal" style="font-size:14px;">₩0</strong>
     </div>
     <div class="acct-row" id="acctRow"></div>
@@ -548,7 +557,8 @@ let baseYm = curYM;
 let selectedYear = String(now.getFullYear());
 let selectedMonths = [now.getMonth() + 1];
 let currentState = SAMPLE;
-let rangeData = null; // Worker 응답 시 { income, fixed, save, spend, livingBudget, livingSpent, outingBudget, outingSpent, subcats }
+let rangeData = null;
+const collapsedMap = {};
 
 const num = (v, fallback = 0) => {
   if (typeof v === "number") return Number.isFinite(v) ? v : fallback;
@@ -589,6 +599,17 @@ function getScopeLabel() {
   const sorted = [...selectedMonths].sort((a, b) => a - b);
   if (sorted.length === 12) return `${selectedYear}년 전체`;
   return `${sorted.join("·")}월 합산`;
+}
+
+function applyToggleStates() {
+  document.querySelectorAll(".toggle-btn[data-toggle]").forEach(btn => {
+    const targetId = btn.dataset.toggle;
+    const el = document.getElementById(targetId);
+    const collapsed = !!collapsedMap[targetId];
+    if (el) el.classList.toggle("collapsed-body", collapsed);
+    const caret = btn.querySelector(".caret");
+    if (caret) caret.style.transform = collapsed ? "rotate(-90deg)" : "rotate(0deg)";
+  });
 }
 
 function renderFilterUI() {
@@ -660,11 +681,7 @@ function mapWorkerToState(json) {
       mgmt: pad12(u.mgmt, SAMPLE.utilities.mgmt),
       elec: pad12(u.elec, SAMPLE.utilities.elec),
       gas:  pad12(u.gas,  SAMPLE.utilities.gas),
-      lastYear: {
-        mgmt: num(u.lastYear?.mgmt, 0),
-        elec: num(u.lastYear?.elec, 0),
-        gas:  num(u.lastYear?.gas,  0)
-      }
+      lastYear: { mgmt: num(u.lastYear?.mgmt, 0), elec: num(u.lastYear?.elec, 0), gas: num(u.lastYear?.gas, 0) }
     },
     cards: Array.isArray(dash.cardPerf) && dash.cardPerf.length
       ? dash.cardPerf.map(c => ({ name: String(c?.cardName || ""), spent: num(c?.spent, 0), target: num(c?.target, 0) }))
@@ -688,17 +705,11 @@ function calcTaxOwner(t) {
   const cuEx = use(t.culture);
   const mEx = use(t.market + t.transit);
 
-  const expected = Math.min(
-    t.limit,
-    Math.round(cEx * 0.15 + dEx * 0.30 + cuEx * 0.30 + mEx * 0.40)
-  );
+  const expected = Math.min(t.limit, Math.round(cEx * 0.15 + dEx * 0.30 + cuEx * 0.30 + mEx * 0.40));
   const remainLimit = Math.max(0, t.limit - expected);
 
   return {
-    achieved,
-    remain25,
-    expected,
-    remainLimit,
+    achieved, remain25, expected, remainLimit,
     needCredit: Math.ceil(remainLimit / 0.15),
     needDebitCash: Math.ceil(remainLimit / 0.30)
   };
@@ -736,7 +747,7 @@ function renderAll(d) {
   const spendWithin = Math.min(src.spend, Math.max(0, src.income - src.fixed - src.save));
 
   document.getElementById("incomeStack").innerHTML = `
-    <div class="income-line-top" style="left:${incPos}">총사용 ${won(used)}</div>
+    <div class="income-line-top" style="left:${incPos}">총 사용 ${won(used)}</div>
     <div class="income-line" style="left:${incPos}"></div>
     <div class="income-line-bot" style="left:${incPos}">100%</div>
     <div class="stack-bar">
@@ -763,7 +774,7 @@ function renderAll(d) {
   document.getElementById("incomeDiffLabel").textContent = diff < 0 ? "초과" : "잉여금";
   document.getElementById("incomeDiffVal").textContent = diff < 0 ? won(diff) : "+" + won(diff);
 
-  // 2. 예산대비 (선택 구간)
+  // 2. 예산대비
   const totalBudget = src.livingBudget + src.outingBudget;
   const totalSpent = src.livingSpent + src.outingSpent;
   const bRows = [
@@ -799,7 +810,7 @@ function renderAll(d) {
     </div>
   `).join("");
 
-  // 3. 공과금 비교 (현재 기준 유지)
+  // 3. 공과금 비교
   const u = d.utilities;
   const idx = 11, prev = 10;
   const uDelta = (cur, old) => {
@@ -840,7 +851,7 @@ function renderAll(d) {
   document.getElementById("utilTotalLine").innerHTML =
     `합계 <strong>${won(curSum)}</strong> · 전월 ${uDelta(curSum, prevSum)} · 작년 동월 ${uDelta(curSum, lySum)}`;
 
-  // 4. 카드 실적 (현재 기준 유지)
+  // 4. 카드 실적
   document.getElementById("cardPerfList").innerHTML = d.cards.map(c => {
     const lack = Math.max(0, c.target - c.spent);
     const done = lack === 0;
@@ -860,44 +871,63 @@ function renderAll(d) {
       </div>`;
   }).join("");
 
-  // 5. 연말정산 (현재 기준 유지)
+  // 5. 연말정산 (미소 / 기상 토글 + 구분선)
   document.getElementById("taxGrid").innerHTML = d.tax.map(t => {
     const r = calcTaxOwner(t);
     const pct = Math.min(100, (r.expected / t.limit) * 100);
+    const bodyId = `taxBody_${t.owner}`;
     return `
       <div class="owner-box ${t.owner === "미소" ? "miso" : "kisang"}">
         <div class="owner-head">
-          <span class="owner-name">${t.owner}</span>
+          <button type="button" class="toggle-btn owner-name" data-toggle="${bodyId}"><span class="caret">▾</span>${t.owner}</button>
           <span class="pill ${r.achieved ? "pill-green" : "pill-amber"}">
             ${r.achieved ? "✓ 25% 달성" : `25% 미달 (${won(r.remain25)} 부족)`}
           </span>
         </div>
-        <div class="tax-line">
-          <span>예상 소득공제액 <strong>${won(r.expected)}</strong></span>
-          <span>남은 한도 <strong>${won(r.remainLimit)}</strong></span>
-        </div>
-        <div class="track"><div class="fill" style="width:${pct}%;background:${t.owner === "미소" ? "#e8a86b" : "#7c9ec3"}"></div></div>
-        <div class="tax-need-list">
-          <div class="tax-need-row"><span>신용카드 추가 사용 필요</span><strong>${won(r.needCredit)}</strong></div>
-          <div class="tax-need-row"><span>체크·이음·현금 추가 사용 필요</span><strong>${won(r.needDebitCash)}</strong></div>
+        <div id="${bodyId}" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="tax-line">
+            <span>예상 소득공제액 <strong>${won(r.expected)}</strong></span>
+            <span>남은 한도 <strong>${won(r.remainLimit)}</strong></span>
+          </div>
+          <div class="track"><div class="fill" style="width:${pct}%;background:${t.owner === "미소" ? "#e8a86b" : "#7c9ec3"}"></div></div>
+          <div class="tax-need-list">
+            <div class="tax-need-row"><span>신용카드 추가 사용 필요</span><strong>${won(r.needCredit)}</strong></div>
+            <div class="tax-need-row"><span>체크·이음·현금 추가 사용 필요</span><strong>${won(r.needDebitCash)}</strong></div>
+          </div>
         </div>
       </div>`;
   }).join("");
 
-  // 6. 현재 통장 잔액 (현재 기준 유지)
+  // 6. 현재 통장 잔액
   let grand = 0;
-  document.getElementById("acctRow").innerHTML = d.accounts.map(g => {
+  document.getElementById("acctRow").innerHTML = d.accounts.map((g, i) => {
     const sum = g.items.reduce((a, b) => a + num(b[1], 0), 0);
     grand += sum;
+    const bodyId = `acctBody_${i}`;
     return `
       <div class="acct-col ${g.cls}">
-        <div class="acct-head"><span>${g.group}</span></div>
-        ${g.items.map(([nm, v]) => `<div class="acct-item"><span>${nm}</span><span style="${v < 0 ? "color:#9d2235;font-weight:700" : ""}">${won(v)}</span></div>`).join("")}
-        <div class="acct-total"><span>합계</span><span>${won(sum)}</span></div>
+        <div class="acct-head">
+          <button type="button" class="toggle-btn" data-toggle="${bodyId}"><span class="caret">▾</span>${g.group}</button>
+        </div>
+        <div id="${bodyId}" style="display:flex;flex-direction:column;gap:6px;flex:1;">
+          ${g.items.map(([nm, v]) => `<div class="acct-item"><span>${nm}</span><span style="${v < 0 ? "color:#9d2235;font-weight:700" : ""}">${won(v)}</span></div>`).join("")}
+          <div class="acct-total"><span>합계</span><span>${won(sum)}</span></div>
+        </div>
       </div>`;
   }).join("");
   document.getElementById("acctGrandTotal").textContent = `합계 ${won(grand)}`;
+
+  applyToggleStates();
 }
+
+// 토글 위임
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".toggle-btn[data-toggle]");
+  if (!btn) return;
+  const id = btn.dataset.toggle;
+  collapsedMap[id] = !collapsedMap[id];
+  applyToggleStates();
+});
 
 // === 초기화 & 이벤트 ===
 function fillSelect(id, opts) {
@@ -1003,8 +1033,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 document.getElementById("entryForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const payload = {
-    type: currentTab,
-    group: currentTab,
+    type: currentTab, group: currentTab,
     date: document.getElementById("fDate").value,
     user: document.getElementById("fUser").value,
     desc: document.getElementById("fTitle").value,
@@ -1015,8 +1044,7 @@ document.getElementById("entryForm").addEventListener("submit", async (e) => {
     toAcct: document.getElementById("fToAcct").value,
     note: document.getElementById("fNote").value,
     fixed: document.getElementById("fFixed").checked,
-    excludePerf: false,
-    excludeYearEnd: false
+    excludePerf: false, excludeYearEnd: false
   };
   try {
     const res = await fetch(`${WORKER_URL}/`, {
@@ -1100,12 +1128,8 @@ document.getElementById("closeBatchModal").addEventListener("click", () => docum
 
 document.getElementById("saveBatchBtn").addEventListener("click", async () => {
   const items = batchRows.filter(r => r.checked && String(r.title || "").trim()).map(r => ({
-    ...r,
-    desc: r.title.trim(),
-    group: batchMode === "fixed" ? "고정비" : "계좌이체",
-    fixed: batchMode === "fixed",
-    tab: batchMode === "bank" ? "통장분리" : "",
-    date: makeDayDate(r.day)
+    ...r, desc: r.title.trim(), group: batchMode === "fixed" ? "고정비" : "계좌이체",
+    fixed: batchMode === "fixed", tab: batchMode === "bank" ? "통장분리" : "", date: makeDayDate(r.day)
   }));
   if (!items.length) return toast("저장할 항목을 선택해 주세요.");
   try {
