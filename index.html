@@ -897,63 +897,273 @@ function renderAll(d) {
 
 document.getElementById("monthSelect").innerHTML = [curYM, "2026-11", "2026-10"].map(m => `<option value="${m}">${m} 현황</option>`).join("");
 
+
+// Notion에서 받은 원본 데이터
+let notionMaster = {
+  categories: [],
+  paymentMethods: [],
+  accounts: [],
+  availableMonths: [],
+  recentTransactions: [],
+  taxSummary: [],
+  annualCardUsage: {}
+};
+
 async function fetchDashboardJson(ym) {
-  const res = await fetch(`${WORKER_URL}/?ym=${ym}`, { headers: apiHeaders(false) });
-  if (!res.ok) return null;
+  const res = await fetch(
+    `${WORKER_URL}/?ym=${encodeURIComponent(ym)}`,
+    { headers: apiHeaders(false) }
+  );
+
+  if (!res.ok) {
+    throw new Error(`Worker 조회 실패: ${res.status}`);
+  }
+
   const json = await res.json();
-  return json?.ok && json?.dashboard ? json : null;
+
+  if (!json?.ok || !json?.dashboard) {
+    throw new Error(json?.error || "대시보드 데이터가 없습니다.");
+  }
+
+  return json;
+}
+
+function mapAccountGroups(accounts) {
+  const groups = {};
+
+  for (const account of accounts || []) {
+    const group = account.summaryGroup || "기타";
+
+    if (!groups[group]) {
+      groups[group] = {
+        group,
+        cls: "acct-other",
+        items: []
+      };
+    }
+
+    groups[group].items.push([
+      account.name,
+      num(account.balance, 0)
+    ]);
+  }
+
+  return Object.values(groups);
+}
+
+function mapDashboardData(json) {
+  const d = json.dashboard;
+
+  const utilities = d.utilities || {};
+
+  const cards = (d.cardPerf || []).map(c => ({
+    id: c.id,
+    name: c.cardName || "카드",
+    type: c.method || "",
+    target: num(c.target, 0),
+    spent: num(c.spent, 0)
+  }));
+
+  return {
+    month: d.ym,
+
+    income: num(d.monthIncome, 0),
+    fixed: num(d.monthFixed, 0),
+    save: num(d.monthSaveInvest, 0),
+    spend: num(d.monthExpense, 0),
+
+    livingBudget: num(d.living?.allocated, 0),
+    livingSpent: num(d.living?.spent, 0),
+
+    outingBudget: num(d.outing?.allocated, 0),
+    outingSpent: num(d.outing?.spent, 0),
+
+    subcats: (d.subcats || []).map(s => ({
+      name: s.name,
+      amount: num(s.amount, 0),
+      prev: 0
+    })),
+
+    utilities: {
+      labels: utilities.labels || MONTHS_12,
+      mgmt: utilities.mgmt || Array(12).fill(0),
+      elec: utilities.elec || Array(12).fill(0),
+      gas: utilities.gas || Array(12).fill(0),
+
+      currentMonth: utilities.currentMonth || {},
+      previousMonth: utilities.previousMonth || {},
+      comparison: utilities.comparison || {},
+
+      lastYear: {
+        mgmt: 0,
+        elec: 0,
+        gas: 0
+      }
+    },
+
+    cards,
+    tax: [],
+
+    accounts: mapAccountGroups(json.accounts),
+
+    fixedTemplates: SAMPLE.fixedTemplates || [],
+    bankTemplates: SAMPLE.bankTemplates || []
+  };
 }
 
 async function loadBaseDashboard(ym) {
   try {
     const json = await fetchDashboardJson(ym);
-    if (!json) return;
+
     baseYm = json.dashboard.ym || ym;
-    const d = json.dashboard;
-    const mapped = {
-      ...SAMPLE,
-      month: baseYm,
-      income: num(d.monthIncome, 0), fixed: num(d.monthFixed, 0), save: num(d.monthSaveInvest, 0), spend: num(d.monthExpense, 0),
-      livingBudget: num(d.living?.allocated, SAMPLE.livingBudget), livingSpent: num(d.living?.spent, 0),
-      outingBudget: num(d.outing?.allocated, SAMPLE.outingBudget), outingSpent: num(d.outing?.spent, 0),
-      subcats: Array.isArray(d.subcats) && d.subcats.length ? d.subcats : SAMPLE.subcats
+
+    notionMaster = {
+      categories: json.categories || [],
+      paymentMethods: json.paymentMethods || [],
+      accounts: json.accounts || [],
+      availableMonths: json.availableMonths || [],
+      recentTransactions: json.recentTransactions || [],
+      taxSummary: json.taxSummary || [],
+      annualCardUsage:
+        json.dashboard.annualCardUsage || {}
     };
-    const prevJson = await fetchDashboardJson(prevYmOf(baseYm));
-    const prevMap = Object.fromEntries((prevJson?.dashboard?.subcats || []).map(s => [s.name, num(s.amount, 0)]));
-    mapped.subcats = mapped.subcats.map(s => ({ ...s, prev: num(s.prev, 0) || num(prevMap[s.name], 0) }));
+
+    const mapped = mapDashboardData(json);
+
+    // 전월 소분류 비교
+    const prevJson = await fetchDashboardJson(
+      prevYmOf(baseYm)
+    );
+
+    const prevMap = Object.fromEntries(
+      (prevJson.dashboard.subcats || []).map(s => [
+        s.name,
+        num(s.amount, 0)
+      ])
+    );
+
+    mapped.subcats = mapped.subcats.map(s => ({
+      ...s,
+      prev: num(prevMap[s.name], 0)
+    }));
+
+    // 실제 Notion 데이터만 표시
     renderAll(mapped);
-  } catch (err) { console.warn(err); }
+
+    // 조회 가능한 월을 Worker 응답 기준으로 갱신
+    const monthSelect = document.getElementById("monthSelect");
+
+    monthSelect.innerHTML = notionMaster.availableMonths
+      .map(m => `
+        <option value="${m}" ${m === baseYm ? "selected" : ""}>
+          ${m} 현황
+        </option>
+      `).join("");
+
+  } catch (err) {
+    console.error("대시보드 조회 오류:", err);
+    toast("Notion 데이터 조회에 실패했습니다.");
+  }
 }
 
 async function loadRangeSummary() {
-  const s = Math.min(rangeStart, rangeEnd), e = Math.max(rangeStart, rangeEnd);
-  const months = Array.from({ length: e - s + 1 }, (_, i) => s + i);
+  const s = Math.min(rangeStart, rangeEnd);
+  const e = Math.max(rangeStart, rangeEnd);
+
+  const months = Array.from(
+    { length: e - s + 1 },
+    (_, i) => s + i
+  );
+
   try {
-    const results = await Promise.all(months.map(async m => {
-      const ym = `${selectedYear}-${String(m).padStart(2, "0")}`;
-      const json = await fetchDashboardJson(ym);
-      return json ? { ym, dash: json.dashboard } : null;
-    }));
+    const results = await Promise.all(
+      months.map(async m => {
+        const ym =
+          `${selectedYear}-${String(m).padStart(2, "0")}`;
+
+        try {
+          const json = await fetchDashboardJson(ym);
+
+          return {
+            ym,
+            dash: json.dashboard
+          };
+        } catch {
+          return null;
+        }
+      })
+    );
+
     const valid = results.filter(Boolean);
-    if (!valid.length) { rangeData = null; renderAll(currentState); return; }
-    const prevJson = await fetchDashboardJson(prevYmOf(valid[0].ym));
-    const prevMap = Object.fromEntries((prevJson?.dashboard?.subcats || []).map(s => [s.name, num(s.amount, 0)]));
+
+    if (!valid.length) {
+      rangeData = null;
+      renderAll(currentState);
+      return;
+    }
+
     const subMap = {};
-    let income = 0, fixed = 0, save = 0, spend = 0, livingBudget = 0, livingSpent = 0, outingBudget = 0, outingSpent = 0;
-    for (const { dash: d } of valid) {
-      income += num(d.monthIncome, 0); fixed += num(d.monthFixed, 0); save += num(d.monthSaveInvest, 0); spend += num(d.monthExpense, 0);
-      livingBudget += num(d.living?.allocated, 0); livingSpent += num(d.living?.spent, 0);
-      outingBudget += num(d.outing?.allocated, 0); outingSpent += num(d.outing?.spent, 0);
-      for (const s of (d.subcats || [])) {
-        subMap[s.name] = subMap[s.name] || { amount: 0, prev: 0 };
-        subMap[s.name].amount += num(s.amount, 0);
-        subMap[s.name].prev += num(s.prev, 0) || num(prevMap[s.name], 0);
+
+    let income = 0;
+    let fixed = 0;
+    let save = 0;
+    let spend = 0;
+
+    let livingBudget = 0;
+    let livingSpent = 0;
+    let outingBudget = 0;
+    let outingSpent = 0;
+
+    for (const { dash } of valid) {
+      income += num(dash.monthIncome, 0);
+      fixed += num(dash.monthFixed, 0);
+      save += num(dash.monthSaveInvest, 0);
+      spend += num(dash.monthExpense, 0);
+
+      livingBudget += num(dash.living?.allocated, 0);
+      livingSpent += num(dash.living?.spent, 0);
+
+      outingBudget += num(dash.outing?.allocated, 0);
+      outingSpent += num(dash.outing?.spent, 0);
+
+      for (const sub of dash.subcats || []) {
+        if (!subMap[sub.name]) {
+          subMap[sub.name] = {
+            amount: 0,
+            prev: 0
+          };
+        }
+
+        subMap[sub.name].amount += num(sub.amount, 0);
       }
     }
-    rangeData = { income, fixed, save, spend, livingBudget, livingSpent, outingBudget, outingSpent, subcats: Object.entries(subMap).map(([name, v]) => ({ name, ...v })) };
-  } catch { rangeData = null; }
+
+    rangeData = {
+      income,
+      fixed,
+      save,
+      spend,
+      livingBudget,
+      livingSpent,
+      outingBudget,
+      outingSpent,
+
+      subcats: Object.entries(subMap).map(
+        ([name, value]) => ({
+          name,
+          ...value
+        })
+      )
+    };
+
+  } catch (err) {
+    console.error("기간 합산 오류:", err);
+    rangeData = null;
+  }
+
   renderAll(currentState);
 }
+
 
 const onRangeChange = () => {
   rangeStart = Number(document.getElementById("rangeStart").value);
